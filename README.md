@@ -7,4 +7,4 @@ Enable GitHub Pages for the repository. The expected URL is:
 
 This archive intentionally excludes all song metadata, charts, MP3 files, debug tools, tests and documentation. The app expects private data from `naoto74/mydeemo_data` through its Service Worker.
 
-App version: 1.0.0. Service Worker protocol: 1.
+App version: 1.1.0. Service Worker protocol: 1.

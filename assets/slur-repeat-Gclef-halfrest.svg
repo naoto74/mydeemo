@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="940" height="220" viewBox="0 0 940 220">
+  <title>Four music symbols in aligned circular outlines</title>
+  <desc>From left to right: two descending eighth notes connected by a slur, an end-repeat sign, a treble clef, and a half rest. Each symbol is centered inside one equal hollow circle.</desc>
+
+  <!-- Four identical hollow circles, evenly spaced on one horizontal axis. -->
+  <g id="symbol-circles" fill="none" stroke="#000" stroke-width="3">
+    <circle cx="110" cy="110" r="90"/>
+    <circle cx="350" cy="110" r="90"/>
+    <circle cx="590" cy="110" r="90"/>
+    <circle cx="830" cy="110" r="90"/>
+  </g>
+
+  <!-- 1. Two eighth notes with upward stems and flags, joined by a slur.
+       Adapted from the previously approved drawing; centered as one group. -->
+  <g id="slurred-eighth-notes" transform="translate(-8 64)" fill="#000">
+    <!-- Slur below the noteheads. -->
+    <path d="M 77,54 C 95,83 124,89 146,65"
+          fill="none" stroke="#000" stroke-width="2"
+          stroke-linecap="round"/>
+
+    <!-- First eighth note: higher pitch. -->
+    <ellipse cx="84" cy="48" rx="8" ry="5.5"
+             transform="rotate(-20 84 48)"/>
+    <path d="M 91,46 L 91,13"
+          fill="none" stroke="#000" stroke-width="2"/>
+    <path d="M 91,13
+             C 111,18 115,31 99,42
+             C 108,29 103,22 91,20 Z"/>
+
+    <!-- Second eighth note: slightly lower pitch. -->
+    <ellipse cx="139" cy="59" rx="8" ry="5.5"
+             transform="rotate(-20 139 59)"/>
+    <path d="M 146,57 L 146,24"
+          fill="none" stroke="#000" stroke-width="2"/>
+    <path d="M 146,24
+             C 166,29 170,42 154,53
+             C 163,40 158,33 146,31 Z"/>
+  </g>
+
+  <!-- 2. End-repeat sign.
+       Entire visible bounds are approximately 44.2 x 90 (height:width ~= 2:1).
+       Dot spacing is reduced and the dots sit closer to the thin bar. -->
+  <g id="repeat" fill="#000" stroke="none">
+    <circle cx="330" cy="101" r="4.2"/>
+    <circle cx="330" cy="119" r="4.2"/>
+    <rect x="347" y="65" width="3" height="90"/>
+    <rect x="361" y="65" width="9" height="90"/>
+  </g>
+
+  <!-- 3. G clef: outline converted from Noto Music U+1D11E. -->
+  <path id="g-clef" fill="#000"
+        transform="translate(558 151.184) scale(0.088 -0.088)"
+        d="M314 801Q300 854 291 906Q282 958 282 1012Q282 1059 288.5 1100.5Q295 1142 307 1177Q320 1217 341 1252.5Q362 1288 385.5 1311Q409 1334 427 1334Q451 1334 493 1249Q514 1206 524 1156Q534 1106 534 1049Q534 978 515 907.5Q496 837 459.5 775Q423 713 372 666L407 498Q422 500 432 501Q442 502 447 502Q508 502 556 467.5Q604 433 632.5 377Q661 321 661 254Q661 177 621.5 115.5Q582 54 503 25Q508 8 532 -117Q538 -147 541 -164.5Q544 -182 545 -195Q546 -208 546 -225Q546 -275 521.5 -314.5Q497 -354 455.5 -376Q414 -398 363 -398Q311 -398 271 -378.5Q231 -359 208 -324.5Q185 -290 185 -245Q185 -197 211.5 -165Q238 -133 287 -133Q329 -133 355.5 -163.5Q382 -194 382 -236Q382 -272 357 -299Q332 -326 292 -326H282Q308 -365 364 -365Q433 -365 472 -320Q511 -275 511 -205Q511 -188 507 -159.5Q503 -131 493 -91Q483 -51 477.5 -25Q472 1 470 12Q436 2 390 2Q304 2 222 52Q142 102 96 184Q50 266 50 361Q50 451 91 530Q132 609 192.5 675Q253 741 314 801ZM341 826Q364 838 390 870.5Q416 903 440 945Q464 987 479 1029.5Q494 1072 494 1106Q494 1142 483 1163Q472 1184 445 1184Q421 1184 398.5 1162Q376 1140 358.5 1103.5Q341 1067 331 1022Q321 977 321 930Q321 898 327.5 872Q334 846 341 826ZM398 379Q371 373 347 353.5Q323 334 308.5 306.5Q294 279 294 248Q294 223 307 196.5Q320 170 339 154Q352 142 365 136Q380 129 380 123Q380 120 370 117Q332 126 301.5 151Q271 176 253.5 211.5Q236 247 236 287Q236 330 253.5 370Q271 410 302.5 442Q334 474 374 490L345 641Q229 547 174.5 456.5Q120 366 120 277Q120 212 154 156Q188 100 247 65.5Q306 31 380 31Q400 31 420.5 35Q441 39 464 45ZM495 55Q593 97 593 227Q593 270 571 305.5Q549 341 512 362Q475 383 429 383Z"/>
+
+  <!-- 4. Half rest. Block width 56; underline extends 14 on each side. -->
+  <g id="half-rest" fill="#000" stroke="none">
+    <rect x="802" y="101" width="56" height="16"/>
+    <rect x="788" y="116" width="84" height="3"/>
+  </g>
+</svg>

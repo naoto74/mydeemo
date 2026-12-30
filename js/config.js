@@ -1,4 +1,4 @@
-export const APP_VERSION = '1.0.0';
+export const APP_VERSION = '1.1.0';
 export const SW_PROTOCOL_VERSION = '1';
 export const PRIVATE_DATA_REPO = Object.freeze({ owner: 'naoto74', repo: 'mydeemo_data', branch: 'main' });
 export const LOGICAL_WIDTH = 950;

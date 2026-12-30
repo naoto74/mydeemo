@@ -1,10 +1,25 @@
 import { DEFAULT_DISPLAY_TUNING, LOGICAL_HEIGHT, LOGICAL_WIDTH, TUNING } from '../config.js';
 import { clamp, lerp } from '../utils.js';
 
+export function logicalHeightForOptions(options = {}) {
+  const height = Number(options.logicalHeight ?? LOGICAL_HEIGHT);
+  return Number.isFinite(height) && height > 100 ? height : LOGICAL_HEIGHT;
+}
+
+export function getCanvasLogicalSize(canvas) {
+  const rect = canvas?.getBoundingClientRect?.();
+  const height = rect?.width > 0 && rect?.height > 0
+    ? LOGICAL_WIDTH * rect.height / rect.width
+    : LOGICAL_HEIGHT;
+  return { width: LOGICAL_WIDTH, height: Number.isFinite(height) && height > 100 ? height : LOGICAL_HEIGHT };
+}
+
 export function judgementLineY(options = {}) {
-  const base = LOGICAL_HEIGHT * (1 - TUNING.judgementLineFromBottomByHeight);
-  const offset = clamp(Number(options.judgementLineOffsetPx ?? 0) || 0, 0, TUNING.judgementLineOffsetMax);
-  return Math.min(LOGICAL_HEIGHT - 12, base + offset);
+  const logicalHeight = logicalHeightForOptions(options);
+  const ratio = logicalHeight / LOGICAL_HEIGHT;
+  const base = logicalHeight * (1 - TUNING.judgementLineFromBottomByHeight);
+  const offset = clamp(Number(options.judgementLineOffsetPx ?? 0) || 0, 0, TUNING.judgementLineOffsetMax) * ratio;
+  return Math.min(logicalHeight - 12 * ratio, base + offset);
 }
 
 export function getVanishingPointY(options = {}) {
@@ -94,7 +109,7 @@ export function projectNote(note, chartTime, travelTime = TUNING.noteTravelTimeS
 }
 
 function drawBackground(ctx, options = {}) {
-  const w = LOGICAL_WIDTH, h = LOGICAL_HEIGHT, lineY = judgementLineY(options);
+  const w = LOGICAL_WIDTH, h = logicalHeightForOptions(options), lineY = judgementLineY(options);
   const centerX = LOGICAL_WIDTH / 2;
   const vanishingY = getVanishingPointY(options);
   const fieldWidthScale = clamp(Number(options.fieldWidthScale) || 1, 0.55, 1);
@@ -106,12 +121,13 @@ function drawBackground(ctx, options = {}) {
   ctx.fillStyle = '#090b11';
   ctx.fillRect(0, 0, w, h);
 
-  const haze = ctx.createLinearGradient(0, 20, 0, h);
+  const topInset = 20 * (h / LOGICAL_HEIGHT);
+  const haze = ctx.createLinearGradient(0, topInset, 0, h);
   haze.addColorStop(0, '#151c2a');
   haze.addColorStop(0.48, '#0d1420');
   haze.addColorStop(1, '#080a10');
   ctx.fillStyle = haze;
-  ctx.fillRect(0, 20, w, h - 20);
+  ctx.fillRect(0, topInset, w, h - topInset);
 
   // The play surface narrows to the same vanishing point used by projectNote().
   ctx.beginPath();
@@ -303,6 +319,7 @@ function drawJudgementEffects(ctx, effects = [], now = performance.now(), option
 export function drawGameFrame(ctx, chart, chartTime, options = {}) {
   const travelTime = options.travelTime ?? TUNING.noteTravelTimeSec;
   const projectionOptions = {
+    logicalHeight: logicalHeightForOptions(options),
     projectionMode: options.projectionMode ?? DEFAULT_DISPLAY_TUNING.projectionMode,
     fieldWidthScale: options.fieldWidthScale ?? DEFAULT_DISPLAY_TUNING.fieldWidthScale,
     vanishingPointY: options.vanishingPointY ?? DEFAULT_DISPLAY_TUNING.vanishingPointY,
@@ -332,14 +349,21 @@ export function drawGameFrame(ctx, chart, chartTime, options = {}) {
   drawJudgementEffects(ctx, options.effects ?? [], performance.now(), projectionOptions);
 }
 
-export function prepareCanvas(canvas, mode = 'standard') {
+export function prepareCanvas(canvas, mode = 'standard', logicalHeight = null) {
+  const measured = getCanvasLogicalSize(canvas);
+  const heightLogical = Number.isFinite(Number(logicalHeight)) && Number(logicalHeight) > 100
+    ? Number(logicalHeight) : measured.height;
   const width = mode === 'high' ? 2670 : LOGICAL_WIDTH;
-  const height = mode === 'high' ? 1200 : LOGICAL_HEIGHT;
+  const scale = width / LOGICAL_WIDTH;
+  const height = Math.max(1, Math.round(heightLogical * scale));
   if (canvas.width !== width || canvas.height !== height) {
     canvas.width = width;
     canvas.height = height;
   }
   const ctx = canvas.getContext('2d', { alpha: false });
-  ctx.setTransform(width / LOGICAL_WIDTH, 0, 0, height / LOGICAL_HEIGHT, 0, 0);
+  // Uniform coordinate scaling: the logical height follows the device aspect
+  // ratio while logical width remains stable, avoiding vertical clipping and
+  // keeping note proportions identical on different landscape displays.
+  ctx.setTransform(scale, 0, 0, scale, 0, 0);
   return ctx;
 }

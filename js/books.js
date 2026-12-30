@@ -1,22 +1,68 @@
-export const ALL_SONGS_BOOK_ID = 'all';
+export const DEFAULT_BOOK_ID = 'deemo';
+export const OTHER_BOOK_ID = 'other';
 
-/** Return the catalog entries visible in the selected Book. */
-export function getSongsForBook(manifest, bookId = ALL_SONGS_BOOK_ID) {
-  const songs = Array.isArray(manifest?.songs) ? manifest.songs : [];
-  if (bookId === ALL_SONGS_BOOK_ID) return [...songs];
-  return songs.filter(song => Array.isArray(song.books) && song.books.includes(bookId));
+function directBookCounts(manifest) {
+  const counts = new Map((manifest?.books ?? []).map(book => [book.id, 0]));
+  for (const song of manifest?.songs ?? []) {
+    for (const id of new Set(Array.isArray(song.books) ? song.books : [])) {
+      if (counts.has(id)) counts.set(id, counts.get(id) + 1);
+    }
+  }
+  return counts;
 }
 
-/** Build display entries, including the virtual All Songs collection. */
+/**
+ * Books that contain only one song are folded into the virtual/declared
+ * "その他" collection. Deemo remains a dedicated collection even if its
+ * size changes. Membership is computed dynamically, so adding a singleton
+ * author Book later does not require editing every song by hand.
+ */
+function buildBookView(manifest) {
+  const sourceBooks = Array.isArray(manifest?.books) ? manifest.books : [];
+  const songs = Array.isArray(manifest?.songs) ? manifest.songs : [];
+  const counts = directBookCounts(manifest);
+  const singletonIds = new Set(sourceBooks
+    .filter(book => book.id !== DEFAULT_BOOK_ID && book.id !== OTHER_BOOK_ID && counts.get(book.id) === 1)
+    .map(book => book.id));
+
+  const songsByBook = new Map(sourceBooks.map(book => [book.id, []]));
+  if (!songsByBook.has(OTHER_BOOK_ID)) songsByBook.set(OTHER_BOOK_ID, []);
+  for (const song of songs) {
+    const effectiveIds = new Set((Array.isArray(song.books) ? song.books : [])
+      .map(id => singletonIds.has(id) ? OTHER_BOOK_ID : id));
+    if (effectiveIds.size === 0) effectiveIds.add(OTHER_BOOK_ID);
+    for (const id of effectiveIds) {
+      if (!songsByBook.has(id)) songsByBook.set(id, []);
+      songsByBook.get(id).push(song);
+    }
+  }
+
+  const bookMap = new Map(sourceBooks.map(book => [book.id, book]));
+  if (songsByBook.get(OTHER_BOOK_ID)?.length) {
+    bookMap.set(OTHER_BOOK_ID, bookMap.get(OTHER_BOOK_ID) ?? {
+      id: OTHER_BOOK_ID, title: 'その他', subtitle: 'OTHER COLLECTION'
+    });
+  }
+
+  const entries = [...bookMap.values()]
+    .filter(book => !singletonIds.has(book.id) && (songsByBook.get(book.id)?.length ?? 0) > 0)
+    .map(book => ({ ...book, count: songsByBook.get(book.id).length }));
+
+  const deemo = entries.find(book => book.id === DEFAULT_BOOK_ID);
+  const remaining = entries.filter(book => book.id !== DEFAULT_BOOK_ID)
+    .sort((a, b) => b.count - a.count || a.title.localeCompare(b.title, 'ja'));
+  return { entries: [...(deemo ? [deemo] : []), ...remaining], songsByBook };
+}
+
+/** Return the catalog entries visible in the selected Book. */
+export function getSongsForBook(manifest, bookId = DEFAULT_BOOK_ID) {
+  const view = buildBookView(manifest);
+  return [...(view.songsByBook.get(bookId) ?? [])];
+}
+
+/** Build the ordered Book menu: Deemo first, then collection size descending. */
 export function getBookEntries(manifest) {
-  const books = Array.isArray(manifest?.books) ? manifest.books : [];
-  return [
-    { id: ALL_SONGS_BOOK_ID, title: 'All Songs', subtitle: 'COMPLETE COLLECTION', count: (manifest?.songs ?? []).length },
-    ...books.map(book => ({
-      ...book,
-      count: getSongsForBook(manifest, book.id).length
-    }))
-  ];
+  return buildBookView(manifest).entries;
 }
 
 /** Validate catalog references independently of the UI. */

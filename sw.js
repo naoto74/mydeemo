@@ -35,7 +35,8 @@ const SHELL_FILES = [
   './js/game/renderer.js',
   './js/sharing/idb.js',
   './js/sharing/protocol.js',
-  './app-release.json'
+  './app-release.json',
+  './assets/slur-repeat-Gclef-halfrest.svg'
 ];
 
 const scopeURL = self.registration.scope;

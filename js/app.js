@@ -1,6 +1,6 @@
 import { APP_VERSION, DEFAULT_DISPLAY_TUNING, DEFAULT_SETTINGS, PRIVATE_DATA_REPO, STORAGE_KEYS, TUNING } from './config.js';
 import { deleteGitHubPAT, getGitHubPAT, setGitHubPAT } from './data-access.js';
-import { ALL_SONGS_BOOK_ID, getBookEntries, getSongsForBook, validateBookCatalog } from './books.js';
+import { DEFAULT_BOOK_ID, getBookEntries, getSongsForBook, validateBookCatalog } from './books.js';
 import { loadChartData } from './chart/chart-loader.js';
 import { compareExpected, validateImportedChart } from './chart/chart-validator.js';
 import { GameEngine } from './game/game-engine.js';
@@ -31,7 +31,7 @@ const canvas = $('gameCanvas');
 let manifest;
 let selectedSongIndex = 0;
 let selectedDifficulty = 'easy';
-let selectedBookId = ALL_SONGS_BOOK_ID;
+let selectedBookId = DEFAULT_BOOK_ID;
 let visibleSongs = [];
 let engine;
 let inputController;
@@ -153,7 +153,7 @@ function updateSelectionUI() {
   currentSong = visibleSongs[selectedSongIndex];
   $('songTitle').textContent = currentSong.title;
   $('songArtist').textContent = currentSong.artist ?? '';
-  $('activeBookLabel').textContent = (getBookEntries(manifest).find(book => book.id === selectedBookId)?.title ?? 'All Songs').toUpperCase();
+  $('activeBookLabel').textContent = (getBookEntries(manifest).find(book => book.id === selectedBookId)?.title ?? 'Deemo').toUpperCase();
   $('noteCount').textContent = currentSong.charts[selectedDifficulty].expected.total;
   const best = getBestRecord();
   $('bestRecord').textContent = best ? `${(best.bestAccuracy ?? best.accuracy).toFixed(2)}%` : '--';
@@ -287,7 +287,6 @@ async function startIntro(reset = false) {
     $('introSongName').textContent = currentSong.title;
     $('introOverlay').classList.remove('hidden', 'ready');
     $('pauseOverlay').classList.add('hidden');
-    $('interruptConfirmOverlay').classList.add('hidden');
     $('resultOverlay').classList.add('hidden');
     showScreen('play');
     introStartedAt = performance.now();
@@ -315,7 +314,6 @@ async function resumeGame() {
     await audio.play();
     engine.setState('playing');
     $('pauseOverlay').classList.add('hidden');
-    $('interruptConfirmOverlay').classList.add('hidden');
   } catch (error) {
     console.error(error);
     $('pauseOverlay').classList.remove('hidden');
@@ -356,35 +354,20 @@ function finishResult({ interrupted = false } = {}) {
   engine.setState('result');
   const result = { ...engine.getResult(), interrupted };
   storeResult(result);
+  $('resultSongTitle').textContent = currentSong?.title ?? 'Unknown';
+  $('resultSongDifficulty').textContent = difficultyLabel[selectedDifficulty] ?? selectedDifficulty.toUpperCase();
   $('resultAccuracy').textContent = `${result.accuracy.toFixed(2)}%`;
-  $('resultRank').textContent = interrupted ? 'INTERRUPTED' : result.allCharming ? 'ALL CHARMING' : result.fullCombo ? 'FULL COMBO' : 'PLAY COMPLETE';
   $('resultCharming').textContent = result.charming;
   $('resultNormal').textContent = result.normal;
   $('resultMiss').textContent = result.miss;
   $('resultCombo').textContent = result.maxCombo;
   $('fcacValue').textContent = result.allCharming ? 'AC · FC' : result.fullCombo ? 'FC' : 'NO FC';
-  $('interruptConfirmOverlay').classList.add('hidden');
+  $('pauseOverlay').classList.add('hidden');
   $('resultOverlay').classList.remove('hidden');
 }
 
-function interruptGame() {
-  if (!engine || engine.state !== 'playing') return;
-  // Pause first and show an in-app confirmation overlay inside the fullscreen app element.
-  audio.pause();
-  engine.setState('paused');
-  inputController?.cancelAll();
-  $('pauseOverlay').classList.add('hidden');
-  $('interruptConfirmOverlay').classList.remove('hidden');
-  $('cancelInterruptButton').focus();
-}
-
-function cancelInterrupt() {
-  if (!engine || engine.state !== 'paused') return;
-  $('interruptConfirmOverlay').classList.add('hidden');
-  resumeGame();
-}
-
-function confirmInterrupt() {
+// End: finish immediately and score every remaining note as Miss.
+function endWithScore() {
   if (!engine || engine.state !== 'paused') return;
   finishResult({ interrupted: true });
 }
@@ -394,7 +377,6 @@ function returnToSelection() {
   audio.pause(); audio.currentTime = 0; audio.muted = false;
   engine?.resetForRetry(); engine?.setState('ready'); inputController?.cancelAll();
   $('pauseOverlay').classList.add('hidden');
-  $('interruptConfirmOverlay').classList.add('hidden');
   $('resultOverlay').classList.add('hidden');
   $('introOverlay').classList.add('hidden');
   showScreen('select');
@@ -662,7 +644,7 @@ async function loadCatalogFromResponse(response = null) {
   }
   manifest = await manifestResponse.json();
   const bookIds = new Set(getBookEntries(manifest).map(book => book.id));
-  selectedBookId = bookIds.has(lastSelection.bookId) ? lastSelection.bookId : ALL_SONGS_BOOK_ID;
+  selectedBookId = bookIds.has(lastSelection.bookId) ? lastSelection.bookId : DEFAULT_BOOK_ID;
   visibleSongs = getSongsForBook(manifest, selectedBookId);
   const savedSongIndex = visibleSongs.findIndex(song => song.id === lastSelection.songId);
   selectedSongIndex = savedSongIndex >= 0 ? savedSongIndex : 0;
@@ -691,16 +673,14 @@ function bindApplicationEvents() {
   $('pauseButton').addEventListener('click', pauseGame);
   $('fullscreenButton').addEventListener('click', toggleFullscreen);
   $('selectFullscreenButton').addEventListener('click', toggleFullscreen);
-  $('stopButton').addEventListener('click', interruptGame);
   document.addEventListener('fullscreenchange', syncFullscreenButton);
   document.addEventListener('webkitfullscreenchange', syncFullscreenButton);
   syncFullscreenButton();
   $('resumeButton').addEventListener('click', resumeGame);
   $('retryButton').addEventListener('click', () => startIntro(true));
-  $('cancelInterruptButton').addEventListener('click', cancelInterrupt);
-  $('confirmInterruptButton').addEventListener('click', confirmInterrupt);
   $('resultRetryButton').addEventListener('click', () => startIntro(true));
-  $('quitButton').addEventListener('click', returnToSelection);
+  $('songsButton').addEventListener('click', returnToSelection);
+  $('endButton').addEventListener('click', endWithScore);
   $('resultBackButton').addEventListener('click', returnToSelection);
   $('openSettings').addEventListener('click', () => $('settingsDialog').showModal());
   $('volumeInput').addEventListener('input', () => $('volumeLabel').textContent = `${Math.round(Number($('volumeInput').value) * 100)}%`);

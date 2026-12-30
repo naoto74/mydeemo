@@ -39,9 +39,10 @@ export class InputController {
 
   toLogical(event) {
     const rect = this.canvas.getBoundingClientRect();
+    const size = this.engine.getLogicalSize();
     return {
-      x: (event.clientX - rect.left) / rect.width * 950,
-      y: (event.clientY - rect.top) / rect.height * 427
+      x: (event.clientX - rect.left) / rect.width * size.width,
+      y: (event.clientY - rect.top) / rect.height * size.height
     };
   }
 
@@ -49,7 +50,8 @@ export class InputController {
     if (!this.engine.isPlaying() || this.active.has(event.pointerId) || this.active.size >= this.maxPointers) return;
     event.preventDefault();
     const point = this.toLogical(event);
-    if (point.x < 0 || point.x > 950 || point.y < 0 || point.y > 427) return;
+    const logicalSize = this.engine.getLogicalSize();
+    if (point.x < 0 || point.x > logicalSize.width || point.y < 0 || point.y > logicalSize.height) return;
     try { this.canvas.setPointerCapture(event.pointerId); } catch {}
 
     const chartTime = this.engine.getChartTime();
@@ -67,7 +69,7 @@ export class InputController {
   }
 
   findTapTarget(point, chartTime) {
-    if (Math.abs(point.y - judgementLineY(this.engine.settings)) > TUNING.tapHitVerticalRadiusPx) return null;
+    if (Math.abs(point.y - judgementLineY({ ...this.engine.settings, logicalHeight: this.engine.getLogicalSize().height })) > TUNING.tapHitVerticalRadiusPx) return null;
     const widthScale = this.engine.settings.fieldWidthScale ?? DEFAULT_DISPLAY_TUNING.fieldWidthScale;
     const candidates = [];
     for (const note of this.engine.chart.notes) {
@@ -91,7 +93,8 @@ export class InputController {
     const point = this.toLogical(event);
     active.x = point.x;
     active.y = point.y;
-    if (point.x < 0 || point.x > 950 || point.y < 0 || point.y > 427) {
+    const logicalSize = this.engine.getLogicalSize();
+    if (point.x < 0 || point.x > logicalSize.width || point.y < 0 || point.y > logicalSize.height) {
       this.active.delete(event.pointerId);
       return;
     }
@@ -103,7 +106,7 @@ export class InputController {
   /** Called every game update so a stationary held finger can hit future points. */
   updateHeldContacts(chartTime = this.engine.getChartTime()) {
     if (!this.engine.isPlaying()) return;
-    const lineY = judgementLineY(this.engine.settings);
+    const lineY = judgementLineY({ ...this.engine.settings, logicalHeight: this.engine.getLogicalSize().height });
     const widthScale = this.engine.settings.fieldWidthScale ?? DEFAULT_DISPLAY_TUNING.fieldWidthScale;
     for (const active of this.active.values()) {
       if (active.kind !== 'hold') continue;

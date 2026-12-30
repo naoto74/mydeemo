@@ -1,7 +1,7 @@
 import { DEFAULT_DISPLAY_TUNING, TUNING } from '../config.js';
 import { clamp } from '../utils.js';
 import { getChartTime } from './audio-clock.js';
-import { drawGameFrame, noteSpeedToTravelTime, positionToX, prepareCanvas } from './renderer.js';
+import { drawGameFrame, getCanvasLogicalSize, noteSpeedToTravelTime, positionToX, prepareCanvas } from './renderer.js';
 import { JudgementSystem } from './judgement.js';
 
 export class GameEngine {
@@ -15,9 +15,10 @@ export class GameEngine {
     this.songOffsetSec = 0;
     this.globalOffsetSec = Number(settings.globalOffsetSec) || 0;
     this.state = 'idle';
+    this.logicalSize = getCanvasLogicalSize(canvas);
     this.effects = [];
     this.onStats = () => {};
-    this.ctx = prepareCanvas(canvas, settings.renderMode ?? 'standard');
+    this.ctx = prepareCanvas(canvas, settings.renderMode ?? 'standard', this.logicalSize.height);
   }
 
   loadChart(chart, songOffsetSec = 0) {
@@ -32,8 +33,20 @@ export class GameEngine {
   setSettings(settings = {}) {
     this.settings = { ...this.settings, ...settings };
     this.globalOffsetSec = Number(this.settings.globalOffsetSec) || 0;
-    this.ctx = prepareCanvas(this.canvas, this.settings.renderMode ?? 'standard');
+    this.refreshCanvasMetrics(true);
   }
+
+  refreshCanvasMetrics(force = false) {
+    const next = getCanvasLogicalSize(this.canvas);
+    const changed = force || Math.abs(next.height - this.logicalSize.height) > 0.5;
+    if (changed) {
+      this.logicalSize = next;
+      this.ctx = prepareCanvas(this.canvas, this.settings.renderMode ?? 'standard', this.logicalSize.height);
+    }
+    return this.logicalSize;
+  }
+
+  getLogicalSize() { return this.refreshCanvasMetrics(); }
 
   setGlobalOffset(value) { this.globalOffsetSec = Number(value) || 0; }
   setState(state) { this.state = state; }
@@ -70,6 +83,7 @@ export class GameEngine {
   }
 
   update(chartTimeOverride = null) {
+    this.refreshCanvasMetrics();
     if (!this.chart || !this.judgement) return;
     const time = Number.isFinite(chartTimeOverride) ? chartTimeOverride : this.getChartTime();
     if (this.state === 'playing') {
@@ -91,7 +105,8 @@ export class GameEngine {
       vanishingPointY: this.settings.vanishingPointY,
       judgementLineOffsetPx: this.settings.judgementLineOffsetPx,
       projectionStrength: this.settings.projectionStrength,
-      cameraNearRatio: this.settings.cameraNearRatio
+      cameraNearRatio: this.settings.cameraNearRatio,
+      logicalHeight: this.logicalSize.height
     });
   }
 

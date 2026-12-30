@@ -12,7 +12,7 @@
   <main id="app" class="game-app">
     <section id="selectScreen" class="screen select-screen">
       <header class="select-header">
-        <div><div class="brand">MyDeemo <span id="gameVersion" class="game-version">v1.0.0</span></div><div class="subbrand">Personal rhythm game</div></div>
+        <div><div class="brand">MyDeemo <span id="gameVersion" class="game-version">v1.1.0</span></div><div class="subbrand">Personal rhythm game</div></div>
         <div class="select-header-actions"><button id="selectFullscreenButton" class="fullscreen-button" aria-label="フルスクリーン" title="フルスクリーン">⛶</button><button id="openSettings" class="quiet-button">設定</button></div>
       </header>
       <div class="select-main" id="selectMain">
@@ -31,7 +31,7 @@
           <div class="song-title-block">
             <h1 id="songTitle">Utopiosphere</h1>
             <div id="songArtist" class="song-artist">Mili</div>
-            <div class="active-book-row"><span>BOOK</span><strong id="activeBookLabel">ALL SONGS</strong></div>
+            <div class="active-book-row"><span>BOOK</span><strong id="activeBookLabel">DEEMO</strong></div>
           </div>
           <button id="nextSong" class="round-arrow" aria-label="次の曲">›</button>
         </div>
@@ -50,7 +50,7 @@
         <div class="swipe-help">左右スワイプ：曲選択　／　上下スワイプ：難易度選択</div>
         </div>
       </div>
-      <footer class="select-footer"><span>Private data · Offline cache</span><span>MyDeemo v1.0.0</span></footer>
+      <footer class="select-footer"><span>Private data · Offline cache</span><span>MyDeemo v1.1.0</span></footer>
     </section>
 
     <section id="playScreen" class="screen play-screen hidden">
@@ -69,7 +69,6 @@
         <div class="hud hud-right">
           <div id="timeValue" class="time-value">0:00.00</div>
           <button id="fullscreenButton" class="fullscreen-button" aria-label="フルスクリーン" title="フルスクリーン">⛶</button>
-          <button id="stopButton" class="stop-button" aria-label="演奏を中断して採点" title="中断して採点">中断</button>
           <button id="pauseButton" class="pause-button" aria-label="ポーズ">Ⅱ</button>
         </div>
         <div id="comboDisplay" class="combo-display hidden" aria-live="polite" aria-atomic="true">
@@ -80,27 +79,32 @@
           <div id="introSongName" class="intro-song-name">Utopiosphere</div>
           <div id="readyText" class="ready-text">READY</div>
         </div>
-        <div id="pauseOverlay" class="screen-overlay hidden">
-          <div class="overlay-panel">
-            <div class="overlay-title">PAUSED</div>
-            <button id="resumeButton" class="primary-button">再開</button>
-            <button id="retryButton" class="secondary-button">リトライ</button>
-            <button id="quitButton" class="secondary-button">曲選択へ戻る</button>
-          </div>
-        </div>
-        <div id="interruptConfirmOverlay" class="screen-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="interruptConfirmTitle">
-          <div class="overlay-panel confirm-panel">
-            <div id="interruptConfirmTitle" class="overlay-title">INTERRUPT?</div>
-            <p class="confirm-message">演奏を中断して結果を確定しますか？未判定のノーツはすべてMissとして採点されます。</p>
-            <button id="cancelInterruptButton" class="primary-button">演奏に戻る</button>
-            <button id="confirmInterruptButton" class="secondary-button">中断して採点</button>
+        <div id="pauseOverlay" class="screen-overlay hidden" role="dialog" aria-modal="true" aria-label="Pause menu">
+          <div class="overlay-panel pause-panel">
+            <div class="pause-actions">
+              <button id="resumeButton" class="pause-action" type="button" aria-label="Resume">
+                <span class="pause-action-icon pause-icon-resume" aria-hidden="true"></span><span class="pause-action-label">Resume</span>
+              </button>
+              <button id="retryButton" class="pause-action" type="button" aria-label="Retry">
+                <span class="pause-action-icon pause-icon-retry" aria-hidden="true"></span><span class="pause-action-label">Retry</span>
+              </button>
+              <button id="songsButton" class="pause-action" type="button" aria-label="Songs">
+                <span class="pause-action-icon pause-icon-songs" aria-hidden="true"></span><span class="pause-action-label">Songs</span>
+              </button>
+              <button id="endButton" class="pause-action" type="button" aria-label="End">
+                <span class="pause-action-icon pause-icon-end" aria-hidden="true"></span><span class="pause-action-label">End</span>
+              </button>
+            </div>
           </div>
         </div>
         <div id="resultOverlay" class="screen-overlay hidden">
           <div class="overlay-panel result-panel">
             <div class="overlay-title">RESULT</div>
+            <div class="result-song-meta">
+              <strong id="resultSongTitle">Utopiosphere</strong>
+              <span id="resultSongDifficulty">EASY</span>
+            </div>
             <div id="resultAccuracy" class="result-accuracy">0.00%</div>
-            <div id="resultRank" class="result-rank">CLEAR</div>
             <div class="result-grid">
               <div><span>Charming</span><strong id="resultCharming">0</strong></div>
               <div><span>Normal</span><strong id="resultNormal">0</strong></div>

@@ -246,3 +246,146 @@
 @media (prefers-reduced-motion: reduce) {
   .book-drawer, .book-tab { transition: none; }
 }
+
+/* v1.1.0: make the play field follow the actual device viewport ratio. */
+.play-screen {
+  width: 100vw;
+  height: 100svh;
+  min-height: 0;
+  overflow: hidden;
+  place-items: stretch;
+}
+.game-stage {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  aspect-ratio: auto;
+}
+#gameCanvas { width: 100%; height: 100%; }
+.screen-overlay {
+  box-sizing: border-box;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: clamp(5px, 1.5svh, 16px);
+}
+.overlay-panel {
+  box-sizing: border-box;
+  max-height: 100%;
+  overflow-y: auto;
+}
+.result-panel {
+  width: min(500px, 94vw);
+  max-height: 100%;
+  gap: clamp(4px, 1.05svh, 9px);
+  padding: clamp(10px, 2.3svh, 22px);
+}
+.result-panel .overlay-title { margin-bottom: 0; }
+.result-song-meta {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  text-align: center;
+}
+.result-song-meta strong {
+  overflow-wrap: anywhere;
+  color: #e9dfcf;
+  font-size: clamp(13px, 2.25svh, 21px);
+  font-weight: 600;
+}
+.result-song-meta span {
+  color: #9caec4;
+  font-size: clamp(9px, 1.35svh, 12px);
+  letter-spacing: .16em;
+}
+.result-accuracy { font-size: clamp(24px, 5.2svh, 46px); }
+.result-grid { gap: clamp(4px, 1svh, 8px); padding: clamp(5px, 1.4svh, 12px) 0; }
+.result-grid > div { padding: clamp(5px, 1.2svh, 8px) clamp(6px, 1.3vw, 10px); font-size: clamp(10px, 1.45svh, 13px); }
+.fcac-value { margin: 0 0 clamp(2px, .8svh, 8px); font-size: clamp(10px, 1.5svh, 13px); }
+.result-panel > button { min-height: clamp(34px, 6svh, 44px); padding-block: clamp(6px, 1.2svh, 10px); }
+
+/* Four-symbol pause menu: source artwork is the user-provided SVG sprite. */
+.pause-panel {
+  width: min(700px, 94vw);
+  padding: clamp(10px, 2.7svh, 24px);
+  gap: 0;
+  overflow: visible;
+}
+.pause-actions {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: center;
+  justify-items: center;
+  gap: clamp(4px, 2.2vw, 22px);
+}
+.pause-action {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: clamp(4px, 1.1svh, 9px);
+  width: 100%;
+  min-width: 0;
+  padding: 2px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #e5eaf1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.pause-action:focus-visible { outline: 2px solid #e4c99b; outline-offset: 3px; }
+.pause-action-icon {
+  display: block;
+  width: clamp(38px, 9.2vmin, 76px);
+  aspect-ratio: 1;
+  background-image: url('../assets/slur-repeat-Gclef-halfrest.svg');
+  background-repeat: no-repeat;
+  background-size: 427.2727% 100%;
+  filter: brightness(0) invert(1);
+  opacity: .9;
+  transition: transform .16s ease, opacity .16s ease;
+}
+.pause-icon-resume { background-position: 0% 50%; }
+.pause-icon-retry { background-position: 33.3333% 50%; }
+.pause-icon-songs { background-position: 66.6667% 50%; }
+.pause-icon-end { background-position: 100% 50%; }
+.pause-action:hover .pause-action-icon,
+.pause-action:active .pause-action-icon { transform: scale(1.07); opacity: 1; }
+.pause-action-label {
+  font-size: clamp(10px, 1.65svh, 14px);
+  font-weight: 600;
+  letter-spacing: .08em;
+}
+
+/* Fullscreen and browser viewport variants use the full available surface. */
+.play-screen:fullscreen,
+.play-screen:-webkit-full-screen,
+.game-app:fullscreen .play-screen,
+.game-app:-webkit-full-screen .play-screen {
+  width: 100vw;
+  height: 100svh;
+  min-height: 0;
+}
+.play-screen:fullscreen .game-stage,
+.play-screen:-webkit-full-screen .game-stage,
+.game-app:fullscreen .game-stage,
+.game-app:-webkit-full-screen .game-stage {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+}
+.game-app:fullscreen .screen,
+.game-app:-webkit-full-screen .screen {
+  height: 100svh;
+  min-height: 0;
+}
+@media (max-height: 360px) and (orientation: landscape) {
+  .pause-panel { padding: 7px 10px; }
+  .pause-action-icon { width: clamp(34px, 8.2vmin, 52px); }
+  .pause-actions { gap: 2px; }
+  .result-panel { padding: 7px 10px; gap: 3px; }
+  .result-grid { padding: 3px 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pause-action-icon { transition: none; }
+}
