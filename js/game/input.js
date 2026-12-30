@@ -1,5 +1,5 @@
 import { DEFAULT_DISPLAY_TUNING, TUNING } from '../config.js';
-import { judgementLineY, positionToX } from './renderer.js';
+import { clientToLogicalPoint, judgementLineY, positionToX } from './renderer.js';
 
 /**
  * Pointer handling for taps and continuous Slide contacts.
@@ -39,11 +39,7 @@ export class InputController {
 
   toLogical(event) {
     const rect = this.canvas.getBoundingClientRect();
-    const size = this.engine.getLogicalSize();
-    return {
-      x: (event.clientX - rect.left) / rect.width * size.width,
-      y: (event.clientY - rect.top) / rect.height * size.height
-    };
+    return clientToLogicalPoint(event.clientX, event.clientY, rect, this.engine.getLogicalSize());
   }
 
   onDown(event) {

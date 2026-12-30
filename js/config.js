@@ -1,8 +1,10 @@
-export const APP_VERSION = '1.1.0';
+export const APP_VERSION = '1.2.0';
 export const SW_PROTOCOL_VERSION = '1';
 export const PRIVATE_DATA_REPO = Object.freeze({ owner: 'naoto74', repo: 'mydeemo_data', branch: 'main' });
+// Canonical horizontal coordinate space; it is scaled uniformly to the live viewport.
 export const LOGICAL_WIDTH = 950;
-export const LOGICAL_HEIGHT = 427;
+// Reference/fallback height for the original 20:9 layout, not a fixed game height.
+export const REFERENCE_LOGICAL_HEIGHT = 427;
 
 // MyDeemo tuning values. These are implementation defaults, not asserted Deemo internals.
 export const TUNING = Object.freeze({

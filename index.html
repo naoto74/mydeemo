@@ -12,7 +12,7 @@
   <main id="app" class="game-app">
     <section id="selectScreen" class="screen select-screen">
       <header class="select-header">
-        <div><div class="brand">MyDeemo <span id="gameVersion" class="game-version">v1.1.0</span></div><div class="subbrand">Personal rhythm game</div></div>
+        <div><div class="brand">MyDeemo <span id="gameVersion" class="game-version">v1.2.0</span></div><div class="subbrand">Personal rhythm game</div></div>
         <div class="select-header-actions"><button id="selectFullscreenButton" class="fullscreen-button" aria-label="フルスクリーン" title="フルスクリーン">⛶</button><button id="openSettings" class="quiet-button">設定</button></div>
       </header>
       <div class="select-main" id="selectMain">
@@ -50,7 +50,7 @@
         <div class="swipe-help">左右スワイプ：曲選択　／　上下スワイプ：難易度選択</div>
         </div>
       </div>
-      <footer class="select-footer"><span>Private data · Offline cache</span><span>MyDeemo v1.1.0</span></footer>
+      <footer class="select-footer"><span>Private data · Offline cache</span><span>MyDeemo v1.2.0</span></footer>
     </section>
 
     <section id="playScreen" class="screen play-screen hidden">
@@ -153,8 +153,8 @@
       <label>ノーツ速度 <span id="noteSpeedLabel">1.0×</span>
         <input id="noteSpeedInput" type="range" min="1" max="10" step="0.5" value="1">
       </label>
-      <label>描画解像度
-        <select id="resolutionInput"><option value="standard">950 × 427（標準）</option><option value="high">2670 × 1200（高精細）</option></select>
+      <label>描画解像度（高さは画面比率に追従）
+        <select id="resolutionInput"><option value="standard">標準（幅950・画面比率に追従）</option><option value="high">高精細（幅2670・画面比率に追従）</option></select>
       </label>
       <fieldset class="display-tuning-group">
         <legend>盤面表示の一時調整（再読み込みで初期化）</legend>

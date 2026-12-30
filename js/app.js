@@ -712,6 +712,8 @@ async function init() {
   $('gameVersion').textContent = `v${APP_VERSION}`;
   updateOrientation();
   window.addEventListener('resize', updateOrientation);
+  window.addEventListener('orientationchange', updateOrientation);
+  window.visualViewport?.addEventListener('resize', updateOrientation);
   setupAccessControls();
   bindApplicationEvents();
   await updatePATStatus();

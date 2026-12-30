@@ -38,7 +38,9 @@ export class GameEngine {
 
   refreshCanvasMetrics(force = false) {
     const next = getCanvasLogicalSize(this.canvas);
-    const changed = force || Math.abs(next.height - this.logicalSize.height) > 0.5;
+    const changed = force
+      || Math.abs(next.width - this.logicalSize.width) > 0.5
+      || Math.abs(next.height - this.logicalSize.height) > 0.5;
     if (changed) {
       this.logicalSize = next;
       this.ctx = prepareCanvas(this.canvas, this.settings.renderMode ?? 'standard', this.logicalSize.height);

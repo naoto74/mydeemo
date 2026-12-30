@@ -1,31 +1,66 @@
-import { DEFAULT_DISPLAY_TUNING, LOGICAL_HEIGHT, LOGICAL_WIDTH, TUNING } from '../config.js';
+import { DEFAULT_DISPLAY_TUNING, LOGICAL_WIDTH, REFERENCE_LOGICAL_HEIGHT, TUNING } from '../config.js';
 import { clamp, lerp } from '../utils.js';
 
 export function logicalHeightForOptions(options = {}) {
-  const height = Number(options.logicalHeight ?? LOGICAL_HEIGHT);
-  return Number.isFinite(height) && height > 100 ? height : LOGICAL_HEIGHT;
+  const height = Number(options.logicalHeight ?? REFERENCE_LOGICAL_HEIGHT);
+  return Number.isFinite(height) && height > 100 ? height : REFERENCE_LOGICAL_HEIGHT;
+}
+
+/**
+ * Convert an actual landscape viewport into the game's reference coordinate
+ * system. The logical width stays at 950 units; height follows the real aspect
+ * ratio so the canvas can fill 20:9, 19.5:9 and other landscape displays without
+ * cropping or stretching. REFERENCE_LOGICAL_HEIGHT is only the reference/fallback height.
+ */
+export function logicalSizeForViewport(viewportWidth, viewportHeight) {
+  const width = Number(viewportWidth);
+  const height = Number(viewportHeight);
+  if (!(width > 0 && height > 0 && Number.isFinite(width) && Number.isFinite(height))) {
+    return { width: LOGICAL_WIDTH, height: REFERENCE_LOGICAL_HEIGHT };
+  }
+  const logicalHeight = LOGICAL_WIDTH * height / width;
+  return {
+    width: LOGICAL_WIDTH,
+    height: Number.isFinite(logicalHeight) && logicalHeight > 100 ? logicalHeight : REFERENCE_LOGICAL_HEIGHT
+  };
 }
 
 export function getCanvasLogicalSize(canvas) {
   const rect = canvas?.getBoundingClientRect?.();
-  const height = rect?.width > 0 && rect?.height > 0
-    ? LOGICAL_WIDTH * rect.height / rect.width
-    : LOGICAL_HEIGHT;
-  return { width: LOGICAL_WIDTH, height: Number.isFinite(height) && height > 100 ? height : LOGICAL_HEIGHT };
+  return logicalSizeForViewport(rect?.width, rect?.height);
+}
+
+/** Map client pointer coordinates into the exact logical canvas coordinates. */
+export function clientToLogicalPoint(clientX, clientY, rect, logicalSize) {
+  if (!rect || !(rect.width > 0) || !(rect.height > 0)) return { x: 0, y: 0 };
+  return {
+    x: (Number(clientX) - rect.left) / rect.width * logicalSize.width,
+    y: (Number(clientY) - rect.top) / rect.height * logicalSize.height
+  };
+}
+
+export function getCanvasBackingSize(logicalSize, mode = 'standard') {
+  const width = mode === 'high' ? 2670 : LOGICAL_WIDTH;
+  const scale = width / LOGICAL_WIDTH;
+  return { width, height: Math.max(1, Math.round(logicalSize.height * scale)), scale };
 }
 
 export function judgementLineY(options = {}) {
   const logicalHeight = logicalHeightForOptions(options);
-  const ratio = logicalHeight / LOGICAL_HEIGHT;
+  const ratio = logicalHeight / REFERENCE_LOGICAL_HEIGHT;
   const base = logicalHeight * (1 - TUNING.judgementLineFromBottomByHeight);
   const offset = clamp(Number(options.judgementLineOffsetPx ?? 0) || 0, 0, TUNING.judgementLineOffsetMax) * ratio;
   return Math.min(logicalHeight - 12 * ratio, base + offset);
 }
 
 export function getVanishingPointY(options = {}) {
+  // Display-tuning values are specified in 950x427 reference units, then
+  // scaled with the live logical height so the vanishing point keeps the same
+  // normalized vertical placement on different device aspect ratios.
+  const verticalScale = logicalHeightForOptions(options) / REFERENCE_LOGICAL_HEIGHT;
   const value = Number(options.vanishingPointY ?? DEFAULT_DISPLAY_TUNING.vanishingPointY);
-  return clamp(Number.isFinite(value) ? value : DEFAULT_DISPLAY_TUNING.vanishingPointY,
-    TUNING.vanishingPointYMin, TUNING.vanishingPointYMax);
+  const base = Number.isFinite(value) ? value : DEFAULT_DISPLAY_TUNING.vanishingPointY;
+  return clamp(base * verticalScale, TUNING.vanishingPointYMin * verticalScale, TUNING.vanishingPointYMax * verticalScale);
 }
 
 
@@ -121,7 +156,7 @@ function drawBackground(ctx, options = {}) {
   ctx.fillStyle = '#090b11';
   ctx.fillRect(0, 0, w, h);
 
-  const topInset = 20 * (h / LOGICAL_HEIGHT);
+  const topInset = 20 * (h / REFERENCE_LOGICAL_HEIGHT);
   const haze = ctx.createLinearGradient(0, topInset, 0, h);
   haze.addColorStop(0, '#151c2a');
   haze.addColorStop(0.48, '#0d1420');
@@ -353,9 +388,8 @@ export function prepareCanvas(canvas, mode = 'standard', logicalHeight = null) {
   const measured = getCanvasLogicalSize(canvas);
   const heightLogical = Number.isFinite(Number(logicalHeight)) && Number(logicalHeight) > 100
     ? Number(logicalHeight) : measured.height;
-  const width = mode === 'high' ? 2670 : LOGICAL_WIDTH;
-  const scale = width / LOGICAL_WIDTH;
-  const height = Math.max(1, Math.round(heightLogical * scale));
+  const backing = getCanvasBackingSize({ width: LOGICAL_WIDTH, height: heightLogical }, mode);
+  const { width, height, scale } = backing;
   if (canvas.width !== width || canvas.height !== height) {
     canvas.width = width;
     canvas.height = height;
