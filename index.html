@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#090b11">
+  <title>MyDeemo</title>
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/game.css">
+</head>
+<body class="game-body">
+  <main id="app" class="game-app">
+    <section id="selectScreen" class="screen select-screen">
+      <header class="select-header">
+        <div><div class="brand">MyDeemo <span id="gameVersion" class="game-version">v1.0.0</span></div><div class="subbrand">Personal rhythm game</div></div>
+        <div class="select-header-actions"><button id="selectFullscreenButton" class="fullscreen-button" aria-label="フルスクリーン" title="フルスクリーン">⛶</button><button id="openSettings" class="quiet-button">設定</button></div>
+      </header>
+      <div class="select-main" id="selectMain">
+        <aside class="book-drawer" id="bookDrawer" aria-hidden="true" inert aria-label="Bookを選択">
+          <div class="book-page">
+            <div class="book-page-heading"><span class="book-page-kicker">MYDEEMO LIBRARY</span><strong>BOOKS</strong><span id="bookSongCount" class="book-page-count">17 TITLES</span></div>
+            <div id="bookList" class="book-list" role="list"></div>
+            <div class="book-page-footer">SELECT A COLLECTION</div>
+          </div>
+        </aside>
+        <button id="bookToggle" class="book-tab" type="button" aria-controls="bookDrawer" aria-expanded="false">BOOK</button>
+        <div class="selector-card" id="swipeArea">
+        <div class="eyebrow">SELECT MUSIC</div>
+        <div class="song-row">
+          <button id="prevSong" class="round-arrow" aria-label="前の曲">‹</button>
+          <div class="song-title-block">
+            <h1 id="songTitle">Utopiosphere</h1>
+            <div id="songArtist" class="song-artist">Mili</div>
+            <div class="active-book-row"><span>BOOK</span><strong id="activeBookLabel">ALL SONGS</strong></div>
+          </div>
+          <button id="nextSong" class="round-arrow" aria-label="次の曲">›</button>
+        </div>
+        <div class="difficulty-row" id="difficultyButtons">
+          <button data-diff="easy">EASY</button>
+          <button data-diff="normal">NORMAL</button>
+          <button data-diff="hard">HARD</button>
+        </div>
+        <div class="song-stats">
+          <div><span class="stat-label">NOTES</span><strong id="noteCount">174</strong></div>
+          <div><span class="stat-label">BEST</span><strong id="bestRecord">--</strong></div>
+          <div><span class="stat-label">OFFSET</span><strong id="globalOffsetPreview">0.000s</strong></div>
+        </div>
+        <button id="startButton" class="primary-button" disabled>PLAY</button>
+        <div id="loadStatus" class="status-line" role="status"></div>
+        <div class="swipe-help">左右スワイプ：曲選択　／　上下スワイプ：難易度選択</div>
+        </div>
+      </div>
+      <footer class="select-footer"><span>Private data · Offline cache</span><span>MyDeemo v1.0.0</span></footer>
+    </section>
+
+    <section id="playScreen" class="screen play-screen hidden">
+      <div class="game-stage">
+        <canvas id="gameCanvas" width="950" height="427" aria-label="MyDeemo play field"></canvas>
+        <div class="hud hud-left">
+          <div id="playingSong" class="hud-song">Utopiosphere</div>
+          <div id="playingDifficulty" class="hud-difficulty">NORMAL</div>
+        </div>
+        <div class="hud hud-center">
+          <div id="accuracyValue" class="accuracy-value">0.00%</div>
+          <div class="combo-line"><span id="maxComboValue" class="combo-value">MAX 0</span></div>
+          <div id="fcacStatus" class="fcac-status"></div>
+          <div class="judge-counts"><span id="charmingCount">C 0</span><span id="normalCount">N 0</span><span id="missCount">M 0</span></div>
+        </div>
+        <div class="hud hud-right">
+          <div id="timeValue" class="time-value">0:00.00</div>
+          <button id="fullscreenButton" class="fullscreen-button" aria-label="フルスクリーン" title="フルスクリーン">⛶</button>
+          <button id="stopButton" class="stop-button" aria-label="演奏を中断して採点" title="中断して採点">中断</button>
+          <button id="pauseButton" class="pause-button" aria-label="ポーズ">Ⅱ</button>
+        </div>
+        <div id="comboDisplay" class="combo-display hidden" aria-live="polite" aria-atomic="true">
+          <div id="comboHudValue" class="combo-hud-value">0</div>
+          <div id="comboJudgement" class="combo-judgement"></div>
+        </div>
+        <div id="introOverlay" class="intro-overlay hidden">
+          <div id="introSongName" class="intro-song-name">Utopiosphere</div>
+          <div id="readyText" class="ready-text">READY</div>
+        </div>
+        <div id="pauseOverlay" class="screen-overlay hidden">
+          <div class="overlay-panel">
+            <div class="overlay-title">PAUSED</div>
+            <button id="resumeButton" class="primary-button">再開</button>
+            <button id="retryButton" class="secondary-button">リトライ</button>
+            <button id="quitButton" class="secondary-button">曲選択へ戻る</button>
+          </div>
+        </div>
+        <div id="interruptConfirmOverlay" class="screen-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="interruptConfirmTitle">
+          <div class="overlay-panel confirm-panel">
+            <div id="interruptConfirmTitle" class="overlay-title">INTERRUPT?</div>
+            <p class="confirm-message">演奏を中断して結果を確定しますか？未判定のノーツはすべてMissとして採点されます。</p>
+            <button id="cancelInterruptButton" class="primary-button">演奏に戻る</button>
+            <button id="confirmInterruptButton" class="secondary-button">中断して採点</button>
+          </div>
+        </div>
+        <div id="resultOverlay" class="screen-overlay hidden">
+          <div class="overlay-panel result-panel">
+            <div class="overlay-title">RESULT</div>
+            <div id="resultAccuracy" class="result-accuracy">0.00%</div>
+            <div id="resultRank" class="result-rank">CLEAR</div>
+            <div class="result-grid">
+              <div><span>Charming</span><strong id="resultCharming">0</strong></div>
+              <div><span>Normal</span><strong id="resultNormal">0</strong></div>
+              <div><span>Miss</span><strong id="resultMiss">0</strong></div>
+              <div><span>Max Combo</span><strong id="resultCombo">0</strong></div>
+            </div>
+            <div id="fcacValue" class="fcac-value">-</div>
+            <button id="resultRetryButton" class="secondary-button">もう一度プレイ</button>
+            <button id="resultBackButton" class="primary-button">曲選択へ戻る</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="orientationOverlay" class="orientation-overlay hidden">
+      <div class="orientation-icon">▱</div>
+      <h1>端末を横向きにしてください</h1>
+      <p>MyDeemoはスマートフォンの横画面でプレイします。</p>
+    </section>
+    <div id="appMessage" class="app-message hidden" role="alert" aria-live="assertive">
+      <span id="appMessageText"></span>
+      <button id="dismissAppMessage" type="button" aria-label="メッセージを閉じる">閉じる</button>
+    </div>
+  </main>
+
+  <dialog id="settingsDialog" class="settings-dialog">
+    <form method="dialog" class="settings-form">
+      <div class="dialog-heading"><h2>ゲーム設定</h2><button class="quiet-button" value="close" aria-label="閉じる">閉じる</button></div>
+      <section class="github-access-settings">
+        <h3>プライベートデータ接続</h3>
+        <p>接続先：<strong id="dataRepoLabel">naoto74/mydeemo_data</strong></p>
+        <p>PAT：<strong id="patStoredLabel">確認中</strong></p>
+        <button id="openAccessSettings" type="button" class="secondary-button">PATの設定</button>
+        <button id="clearPrivateCacheButton" type="button" class="secondary-button">データキャッシュを削除</button>
+        <p id="cacheStatus" aria-live="polite">取得済みデータはオフラインでも利用できます。</p>
+      </section>
+      <label>全曲共通オフセット（秒）
+        <input id="globalOffsetInput" type="number" step="0.005" value="0">
+      </label>
+      <label>BGM音量 <span id="volumeLabel">80%</span>
+        <input id="volumeInput" type="range" min="0" max="1" step="0.01" value="0.8">
+      </label>
+      <label>描画FPS
+        <select id="fpsInput"><option value="device" selected>デバイスのフレームレート（推奨）</option><option value="60">60 fps</option><option value="90">90 fps</option><option value="120">120 fps</option></select>
+      </label>
+      <label>ノーツ速度 <span id="noteSpeedLabel">1.0×</span>
+        <input id="noteSpeedInput" type="range" min="1" max="10" step="0.5" value="1">
+      </label>
+      <label>描画解像度
+        <select id="resolutionInput"><option value="standard">950 × 427（標準）</option><option value="high">2670 × 1200（高精細）</option></select>
+      </label>
+      <fieldset class="display-tuning-group">
+        <legend>盤面表示の一時調整（再読み込みで初期化）</legend>
+        <label>盤面の横幅 <span id="fieldWidthLabel">75%</span>
+          <input id="fieldWidthInput" type="range" min="55" max="100" step="5" value="75">
+        </label>
+        <label>レーンの表示
+          <select id="laneStyleInput"><option value="keyboard">鍵盤ガイド（標準）</option><option value="minimal">簡易レーン</option><option value="outline">外枠のみ</option></select>
+        </label>
+        <label>消失点の位置
+          <select id="vanishingPresetInput">
+            <option value="-180">画面外の遠い位置（強い奥行き）</option>
+            <option value="-80">画面外上部（遠め）</option>
+            <option value="-20" selected>画面上端の少し上（標準）</option>
+            <option value="66">画面内上部（従来位置）</option>
+            <option value="120">画面内の低い位置</option>
+            <option value="custom">カスタム</option>
+          </select>
+        </label>
+        <label>消失点の高さ <span id="vanishingPointLabel">−20 px</span>
+          <input id="vanishingPointYInput" type="range" min="-220" max="140" step="5" value="-20">
+        </label>
+        <label>判定ラインを下げる量 <span id="judgementLineOffsetLabel">0 px</span>
+          <input id="judgementLineOffsetInput" type="range" min="0" max="90" step="5" value="0">
+        </label>
+        <label>奥行き・座標計算方式
+          <select id="projectionModeInput">
+            <option value="camera">カメラ遠近投影（距離の逆数）</option>
+            <option value="power">べき乗カーブ</option>
+            <option value="exponential">指数カーブ</option>
+            <option value="linear">線形（一定速度）</option>
+          </select>
+        </label>
+        <label>カーブ強度（べき乗／指数） <span id="projectionStrengthLabel">2.2</span>
+          <input id="projectionStrengthInput" type="range" min="1" max="4" step="0.1" value="2.2">
+        </label>
+        <label>カメラ近面距離（カメラ方式） <span id="cameraNearRatioLabel">18%</span>
+          <input id="cameraNearRatioInput" type="range" min="8" max="65" step="1" value="18">
+        </label>
+        <p class="settings-note">消失点の高さ・判定ライン位置・投影カーブを組み合わせて比較できます。カメラ方式は時間に対してカメラ距離を線形に縮め、距離の逆数で画面上の進みを求めます。すべて一時設定で、再読み込みすると初期値へ戻ります。</p>
+      </fieldset>
+      <p class="settings-note">ノーツ速度は初期値1.0×、1.0×～10.0×で調整します。速度変更はノーツの移動時間だけに適用されます。デバイスのフレームレートはrequestAnimationFrameに追従し、120Hz端末では120fps相当になります（ブラウザ・端末の状態に依存）。正のオフセットは譜面の到達を音源に対して遅らせます。曲別オフセットはデバッグツールでのみ設定できます。</p>
+      <button id="saveSettings" class="primary-button" value="close">保存</button>
+    </form>
+  </dialog>
+
+  <dialog id="accessDialog" class="access-dialog" aria-labelledby="accessDialogTitle">
+    <h2 id="accessDialogTitle">MyDeemo データ接続</h2>
+    <p>Private Repository <strong>naoto74/mydeemo_data</strong> から曲データを読み込みます。Fine-grained PATを最初に一度入力すると、このブラウザのIndexedDBに保存され、通常は再入力不要です。</p>
+    <p>必要な権限：Repository access「Only select repositories」→ <strong>mydeemo_data</strong>、Repository permissions「<strong>Contents: Read-only</strong>」。</p>
+    <label for="patInput">Fine-grained Personal Access Token
+      <input id="patInput" type="password" autocomplete="new-password" spellcheck="false" placeholder="github_pat_…">
+    </label>
+    <p id="patStatus" class="access-status" role="status" aria-live="polite">PATはこのブラウザに保存されます。</p>
+    <div class="access-actions">
+      <button id="removePatButton" type="button" class="secondary-button">保存済みPATを削除</button>
+      <button id="closeAccessDialog" type="button" class="secondary-button">閉じる</button>
+      <button id="savePatButton" type="button" class="primary-button">保存して接続</button>
+    </div>
+  </dialog>
+  <audio id="gameAudio" preload="auto" playsinline></audio>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

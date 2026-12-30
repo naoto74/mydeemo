@@ -1,0 +1,61 @@
+:root {
+  color-scheme: dark;
+  --bg: #090b11;
+  --panel: #121824;
+  --panel-2: #182131;
+  --line: #2d394a;
+  --text: #e7edf5;
+  --muted: #97a5b8;
+  --accent: #d3b17a;
+  --accent-strong: #efd09b;
+  --danger: #d98181;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--text); }
+button, input, select { font: inherit; }
+button { color: inherit; cursor: pointer; }
+button:disabled { opacity: .45; cursor: not-allowed; }
+.hidden { display: none !important; }
+.primary-button, .secondary-button, .quiet-button {
+  border: 1px solid var(--line); border-radius: 8px; padding: 10px 17px;
+  min-height: 40px; background: #1a2433; color: var(--text);
+}
+.primary-button { background: #c8a46d; border-color: #d5b782; color: #1b1a18; font-weight: 750; letter-spacing: .08em; }
+.primary-button:active { background: #e0bd83; }
+.secondary-button { background: #1a2230; }
+.quiet-button { background: transparent; color: var(--muted); }
+a { color: var(--accent-strong); }
+.settings-dialog { width: min(420px, calc(100vw - 28px)); border: 1px solid var(--line); border-radius: 12px; padding: 0; background: #111824; color: var(--text); }
+.settings-dialog::backdrop { background: rgba(0,0,0,.72); }
+.settings-form { display: grid; gap: 18px; padding: 20px; }
+.dialog-heading { display: flex; align-items: center; justify-content: space-between; }
+.dialog-heading h2 { margin: 0; font-size: 1.15rem; }
+.settings-form label { display: grid; gap: 8px; color: var(--muted); font-size: .9rem; }
+.settings-form input, .settings-form select { width: 100%; border: 1px solid var(--line); border-radius: 6px; background: #0b111a; color: var(--text); padding: 9px; }
+.settings-note { margin: 0; color: var(--muted); font-size: .8rem; line-height: 1.6; }
+
+.access-dialog {
+  width: min(92vw, 560px);
+  max-height: min(90vh, 760px);
+  overflow: auto;
+  color: #e9edf5;
+  background: #111722;
+  border: 1px solid #344154;
+  border-radius: 14px;
+  padding: 22px;
+  box-shadow: 0 22px 90px #000b;
+}
+.access-dialog::backdrop { background: #02050bd9; backdrop-filter: blur(5px); }
+.access-dialog h2 { margin: 0; font-size: 1.25rem; }
+.access-dialog p { color: #b4bfd0; line-height: 1.6; }
+.access-dialog label { display: grid; gap: 7px; margin: 16px 0; color: #dce4ef; }
+.access-dialog input[type="password"] {
+  width: 100%; box-sizing: border-box; border: 1px solid #48566b; border-radius: 8px;
+  padding: 12px; background: #080d15; color: #fff; font: inherit;
+}
+.access-dialog .access-status { min-height: 2.8em; white-space: pre-wrap; overflow-wrap: anywhere; color: #bdc9d9; font-size: .9rem; }
+.access-dialog .access-actions { display: flex; flex-wrap: wrap; gap: 9px; justify-content: flex-end; margin-top: 18px; }
+.github-access-settings { border: 1px solid #354155; border-radius: 10px; padding: 13px; margin: 8px 0 16px; }
+.github-access-settings h3 { margin: 0 0 8px; font-size: 1rem; }
+.github-access-settings p { margin: 6px 0; color: #abb8ca; font-size: .88rem; }
