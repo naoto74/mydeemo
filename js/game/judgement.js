@@ -17,8 +17,19 @@ export class JudgementSystem {
 
   judge(note, chartTime) {
     if (!note || note.status !== 'pending') return null;
-    const error = chartTime - note.time;
-    const result = classifyTiming(error);
+    const timingError = chartTime - note.time;
+    let error = timingError;
+    let result;
+    if (note.type === 'slide') {
+      // Slide is a contact judgement: contact within the allowed contact window
+      // is represented as an exact-time Charming; an expired/uncontacted point
+      // is Miss. This invariant prevents Normal Slide results at the source.
+      const contactedInWindow = timingError >= -TUNING.normalFastSec && timingError <= TUNING.normalLateSec;
+      result = contactedInWindow ? 'Charming' : 'Miss';
+      error = contactedInWindow ? 0 : timingError;
+    } else {
+      result = classifyTiming(timingError);
+    }
     note.status = result;
     note.judgement = result;
     note.errorSec = error;

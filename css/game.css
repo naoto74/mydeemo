@@ -398,3 +398,123 @@
 @media (prefers-reduced-motion: reduce) {
   .pause-action-icon { transition: none; }
 }
+
+
+/* v1.3.0: result presentation, achievement badge interstitial and anchored feedback. */
+.achievement-overlay { z-index: 8; background: rgba(3, 5, 10, .84); }
+.achievement-badge {
+  display: block;
+  width: min(48vw, 43dvh, 320px);
+  max-height: 74dvh;
+  object-fit: contain;
+  filter: drop-shadow(0 16px 36px rgba(0,0,0,.62));
+  animation: achievementReveal 1s cubic-bezier(.18,.76,.22,1) both;
+}
+@keyframes achievementReveal {
+  0% { opacity: 0; transform: translateY(18px) scale(.58) rotate(-9deg); filter: blur(5px) drop-shadow(0 0 0 rgba(0,0,0,0)); }
+  28% { opacity: 1; transform: translateY(-3px) scale(1.08) rotate(2deg); filter: blur(0) drop-shadow(0 16px 36px rgba(0,0,0,.62)); }
+  48%, 82% { opacity: 1; transform: translateY(0) scale(1) rotate(0); }
+  100% { opacity: 0; transform: translateY(-9px) scale(1.04); }
+}
+.result-overlay { z-index: 7; padding: max(8px, env(safe-area-inset-top)) 10px max(8px, env(safe-area-inset-bottom)); box-sizing: border-box; overflow: auto; }
+.result-panel {
+  box-sizing: border-box;
+  width: min(760px, 96%);
+  max-width: 760px;
+  max-height: min(94dvh, 760px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: clamp(12px, 2.2dvh, 22px) clamp(16px, 3.2vw, 30px);
+  gap: clamp(7px, 1.45dvh, 13px);
+  border: 1px solid rgba(177,194,217,.48);
+  border-radius: 13px;
+  background:
+    radial-gradient(ellipse at 50% -18%, rgba(120,143,177,.19), transparent 65%),
+    linear-gradient(150deg, rgba(22,30,44,.985), rgba(8,12,20,.99));
+  box-shadow: 0 20px 70px rgba(0,0,0,.55), inset 0 1px rgba(255,255,255,.08);
+  text-align: left;
+}
+.result-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; min-width: 0; }
+.result-heading { display: grid; gap: 5px; min-width: 0; }
+.result-title {
+  color: #f1e7d3;
+  font: 900 clamp(17px, 2.8dvh, 26px)/1 Georgia, 'Times New Roman', serif;
+  letter-spacing: .18em;
+  -webkit-text-stroke: 1px #514638;
+  paint-order: stroke fill;
+  text-shadow: 0 2px 0 #000, 0 4px 12px rgba(0,0,0,.7);
+}
+.result-song-meta { display: grid; justify-items: start; gap: 3px; min-width: 0; }
+.result-song-meta strong {
+  max-width: min(52vw, 420px);
+  overflow: hidden;
+  color: #f3f5f8;
+  font-size: clamp(13px, 2.05dvh, 19px);
+  font-weight: 850;
+  letter-spacing: .025em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  -webkit-text-stroke: .55px #354151;
+  paint-order: stroke fill;
+  text-shadow: 0 2px 5px #000;
+}
+.result-song-meta span { color: #c4ad84; font-size: clamp(9px, 1.25dvh, 12px); font-weight: 800; letter-spacing: .22em; }
+.result-accuracy {
+  flex: 0 0 auto;
+  align-self: flex-start;
+  margin-top: -2px;
+  color: #f6e7c7;
+  font: 900 clamp(28px, 5.6dvh, 58px)/1 Georgia, 'Times New Roman', serif;
+  letter-spacing: -.045em;
+  font-variant-numeric: tabular-nums;
+  -webkit-text-stroke: 1.6px #68563b;
+  paint-order: stroke fill;
+  text-shadow: 0 2px 0 #17130e, 0 5px 14px rgba(0,0,0,.7);
+}
+.result-scores { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; justify-items: center; gap: clamp(14px, 4vw, 54px); padding: 2px 0 0; }
+.result-score { display: grid; justify-items: center; gap: clamp(4px, .9dvh, 9px); min-width: 0; width: 100%; }
+.result-score-disc {
+  position: relative;
+  width: clamp(92px, min(21dvh, 18vw), 176px);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: clamp(2px, .4dvh, 4px) solid #03060b;
+  border-radius: 50%;
+  background: #05070b;
+  box-shadow: 0 6px 18px rgba(0,0,0,.42), inset 0 0 0 1px rgba(255,255,255,.10);
+}
+.result-score-disc::before { content: ''; position: absolute; inset: 0; background: #f0f2f4; clip-path: polygon(0 0, 100% 0, 0 100%); }
+.result-score-value, .result-score-total { position: absolute; z-index: 1; font-family: Georgia, 'Times New Roman', serif; font-variant-numeric: tabular-nums; line-height: 1; }
+.result-score-value { left: 15%; top: 27%; max-width: 72%; color: #080b10; font-size: clamp(24px, 5.2dvh, 52px); font-weight: 800; letter-spacing: -.075em; transform: translateY(-50%); }
+.result-score-total { right: 13%; bottom: 19%; color: #f4f6f9; font-size: clamp(19px, 4.3dvh, 43px); font-weight: 700; letter-spacing: -.055em; transform: translateY(50%); }
+.result-score-caption {
+  max-width: 100%; color: #f2f4f7; font-size: clamp(12px, 2.1dvh, 19px); font-weight: 950; letter-spacing: .015em; text-align: center;
+  -webkit-text-stroke: .8px #4b5667; paint-order: stroke fill;
+  text-shadow: 0 2px 0 #05070b, 0 3px 8px rgba(0,0,0,.9);
+}
+.result-achievements { display: grid; justify-items: center; gap: 4px; min-height: 1.35em; }
+.fcac-value { margin: 0; color: #e7cc98; font-size: clamp(11px, 1.8dvh, 16px); font-weight: 900; letter-spacing: .16em; text-align: center; text-transform: uppercase; -webkit-text-stroke: .45px #5b4729; paint-order: stroke fill; text-shadow: 0 2px 5px #000; }
+.new-record { color: #f5e9c4; font-size: clamp(10px, 1.5dvh, 13px); font-weight: 950; letter-spacing: .28em; text-shadow: 0 0 10px rgba(255,207,103,.58), 0 2px 4px #000; animation: newRecordShine 1.4s ease-in-out infinite alternate; }
+@keyframes newRecordShine { from { opacity: .72; filter: brightness(.9); } to { opacity: 1; filter: brightness(1.35); } }
+.result-actions { display: flex; align-items: stretch; justify-content: center; gap: 10px; width: 100%; }
+.result-actions button { flex: 1 1 0; min-width: 0; min-height: clamp(34px, 6dvh, 46px); padding: 7px 12px; font-size: clamp(12px, 1.7dvh, 15px); font-weight: 800; letter-spacing: .08em; }
+@media (max-height: 390px) and (orientation: landscape) {
+  .result-panel { width: min(690px, 98%); padding: 7px 13px; gap: 4px; }
+  .result-header { align-items: center; }
+  .result-title { font-size: 15px; }
+  .result-song-meta strong { font-size: 12px; }
+  .result-accuracy { font-size: 27px; }
+  .result-score-disc { width: clamp(72px, 18dvh, 94px); }
+  .result-score-value { font-size: clamp(22px, 5dvh, 29px); }
+  .result-score-total { font-size: clamp(16px, 3.8dvh, 21px); }
+  .result-score-caption { font-size: 11px; }
+  .result-actions button { min-height: 30px; }
+}
+@media (max-width: 520px) and (orientation: landscape) {
+  .result-panel { width: 99%; padding-inline: 10px; }
+  .result-scores { gap: 8px; }
+  .result-score-caption { font-size: clamp(10px, 2.2dvh, 14px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .achievement-badge, .new-record { animation-duration: .01ms; animation-iteration-count: 1; }
+}

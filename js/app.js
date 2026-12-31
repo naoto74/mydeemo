@@ -7,6 +7,7 @@ import { GameEngine } from './game/game-engine.js';
 import { getIntroChartTime } from './game/audio-clock.js';
 import { InputController } from './game/input.js';
 import { shouldDrawFrame } from './game/frame-policy.js';
+import { evaluateBestRecord, getAchievementBadge, getResultStatusLabel } from './game/records.js';
 import { formatTime, safeReadJSON, safeWriteJSON } from './utils.js';
 
 const $ = (id) => document.getElementById(id);
@@ -41,6 +42,8 @@ let introStartedAt = 0;
 let appState = 'select';
 let lastDrawAt = 0;
 let loadSequence = 0;
+let resultTransitionTimer = null;
+let resultTransitionToken = 0;
 let lastHudCombo = 0;
 let lastHudJudgement = ''; 
 
@@ -267,8 +270,19 @@ function updateHUD(stats = engine?.getStats(), accuracy = engine?.judgement?.get
   }
 }
 
+function clearResultTransition() {
+  if (resultTransitionTimer !== null) {
+    clearTimeout(resultTransitionTimer);
+    resultTransitionTimer = null;
+  }
+  resultTransitionToken += 1;
+  $('achievementOverlay').classList.add('hidden');
+}
+
 async function startIntro(reset = false) {
   if (!currentChart || !currentSong) return;
+  clearResultTransition();
+  $('resultOverlay').classList.add('hidden');
   try {
     if (reset) engine.resetForRetry();
     lastHudCombo = 0;
@@ -332,18 +346,27 @@ function pauseGame() {
 function storeResult(result) {
   const key = recordKey();
   const previous = progress[key];
-  const next = {
+  const record = evaluateBestRecord(previous, result);
+  progress[key] = {
     ...result,
     playedAt: new Date().toISOString(),
-    bestAccuracy: Math.max(previous?.bestAccuracy ?? 0, result.accuracy),
-    bestCombo: Math.max(previous?.bestCombo ?? 0, result.maxCombo)
+    bestAccuracy: record.bestAccuracy,
+    bestCombo: record.bestCombo
   };
-  progress[key] = next;
   safeWriteJSON(STORAGE_KEYS.progress, progress);
+  return record;
+}
+
+function revealResult(token) {
+  if (token !== resultTransitionToken) return;
+  resultTransitionTimer = null;
+  $('achievementOverlay').classList.add('hidden');
+  $('resultOverlay').classList.remove('hidden');
 }
 
 function finishResult({ interrupted = false } = {}) {
   if (!engine || appState !== 'play' || engine.state === 'result') return;
+  clearResultTransition();
   audio.pause();
   audio.muted = false;
   inputController?.cancelAll();
@@ -352,18 +375,38 @@ function finishResult({ interrupted = false } = {}) {
     updateHUD(engine.getStats(), engine.judgement.getAccuracy(), { judgement: 'Miss' });
   }
   engine.setState('result');
-  const result = { ...engine.getResult(), interrupted };
-  storeResult(result);
+  const result = { ...engine.getResult() };
+  const record = storeResult(result);
   $('resultSongTitle').textContent = currentSong?.title ?? 'Unknown';
   $('resultSongDifficulty').textContent = difficultyLabel[selectedDifficulty] ?? selectedDifficulty.toUpperCase();
   $('resultAccuracy').textContent = `${result.accuracy.toFixed(2)}%`;
-  $('resultCharming').textContent = result.charming;
-  $('resultNormal').textContent = result.normal;
-  $('resultMiss').textContent = result.miss;
-  $('resultCombo').textContent = result.maxCombo;
-  $('fcacValue').textContent = result.allCharming ? 'AC · FC' : result.fullCombo ? 'FC' : 'NO FC';
+  $('resultCharming').textContent = String(result.charming);
+  $('resultCharmingTotal').textContent = String(result.total);
+  $('resultCombo').textContent = String(result.maxCombo);
+  $('resultComboTotal').textContent = String(result.total);
+  $('fcacValue').textContent = getResultStatusLabel(result);
+  $('resultNewRecord').classList.toggle('hidden', !record.isNewRecord);
   $('pauseOverlay').classList.add('hidden');
-  $('resultOverlay').classList.remove('hidden');
+  $('resultOverlay').classList.add('hidden');
+
+  const badge = getAchievementBadge(result);
+  if (badge) {
+    const image = $('achievementBadgeImage');
+    if (badge === 'all-charming') {
+      image.src = 'assets/all_charming_badge.svg';
+      image.alt = 'All Charming';
+    } else {
+      image.src = 'assets/full_combo_badge.svg';
+      image.alt = 'Full Combo';
+    }
+    // The medal is shown for about one second before the score panel.
+    const token = resultTransitionToken;
+    $('achievementOverlay').classList.remove('hidden');
+    resultTransitionTimer = setTimeout(() => revealResult(token), 1000);
+  } else {
+    $('achievementOverlay').classList.add('hidden');
+    $('resultOverlay').classList.remove('hidden');
+  }
 }
 
 // End: finish immediately and score every remaining note as Miss.
@@ -374,6 +417,7 @@ function endWithScore() {
 
 
 function returnToSelection() {
+  clearResultTransition();
   audio.pause(); audio.currentTime = 0; audio.muted = false;
   engine?.resetForRetry(); engine?.setState('ready'); inputController?.cancelAll();
   $('pauseOverlay').classList.add('hidden');

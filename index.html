@@ -12,7 +12,7 @@
   <main id="app" class="game-app">
     <section id="selectScreen" class="screen select-screen">
       <header class="select-header">
-        <div><div class="brand">MyDeemo <span id="gameVersion" class="game-version">v1.2.0</span></div><div class="subbrand">Personal rhythm game</div></div>
+        <div><div class="brand">MyDeemo <span id="gameVersion" class="game-version">v1.3.0</span></div><div class="subbrand">Personal rhythm game</div></div>
         <div class="select-header-actions"><button id="selectFullscreenButton" class="fullscreen-button" aria-label="フルスクリーン" title="フルスクリーン">⛶</button><button id="openSettings" class="quiet-button">設定</button></div>
       </header>
       <div class="select-main" id="selectMain">
@@ -50,7 +50,7 @@
         <div class="swipe-help">左右スワイプ：曲選択　／　上下スワイプ：難易度選択</div>
         </div>
       </div>
-      <footer class="select-footer"><span>Private data · Offline cache</span><span>MyDeemo v1.2.0</span></footer>
+      <footer class="select-footer"><span>Private data · Offline cache</span><span>MyDeemo v1.3.0</span></footer>
     </section>
 
     <section id="playScreen" class="screen play-screen hidden">
@@ -97,23 +97,45 @@
             </div>
           </div>
         </div>
-        <div id="resultOverlay" class="screen-overlay hidden">
+        <div id="achievementOverlay" class="screen-overlay achievement-overlay hidden" aria-live="polite" aria-label="Achievement">
+          <img id="achievementBadgeImage" class="achievement-badge" src="assets/full_combo_badge.svg" alt="Full Combo" />
+        </div>
+        <div id="resultOverlay" class="screen-overlay result-overlay hidden" aria-label="Result">
           <div class="overlay-panel result-panel">
-            <div class="overlay-title">RESULT</div>
-            <div class="result-song-meta">
-              <strong id="resultSongTitle">Utopiosphere</strong>
-              <span id="resultSongDifficulty">EASY</span>
+            <header class="result-header">
+              <div class="result-heading">
+                <div class="result-title">RESULT</div>
+                <div class="result-song-meta">
+                  <strong id="resultSongTitle">Utopiosphere</strong>
+                  <span id="resultSongDifficulty">EASY</span>
+                </div>
+              </div>
+              <div id="resultAccuracy" class="result-accuracy">0.00%</div>
+            </header>
+            <div class="result-scores">
+              <section class="result-score result-score-charming" aria-label="Charming Hits">
+                <div class="result-score-disc">
+                  <span id="resultCharming" class="result-score-value">0</span>
+                  <span id="resultCharmingTotal" class="result-score-total">0</span>
+                </div>
+                <div class="result-score-caption">Charming Hits</div>
+              </section>
+              <section class="result-score result-score-combo" aria-label="Combo">
+                <div class="result-score-disc">
+                  <span id="resultCombo" class="result-score-value">0</span>
+                  <span id="resultComboTotal" class="result-score-total">0</span>
+                </div>
+                <div class="result-score-caption">Combo</div>
+              </section>
             </div>
-            <div id="resultAccuracy" class="result-accuracy">0.00%</div>
-            <div class="result-grid">
-              <div><span>Charming</span><strong id="resultCharming">0</strong></div>
-              <div><span>Normal</span><strong id="resultNormal">0</strong></div>
-              <div><span>Miss</span><strong id="resultMiss">0</strong></div>
-              <div><span>Max Combo</span><strong id="resultCombo">0</strong></div>
+            <div class="result-achievements">
+              <div id="fcacValue" class="fcac-value">No Full Combo</div>
+              <div id="resultNewRecord" class="new-record hidden">NEW RECORD</div>
             </div>
-            <div id="fcacValue" class="fcac-value">-</div>
-            <button id="resultRetryButton" class="secondary-button">もう一度プレイ</button>
-            <button id="resultBackButton" class="primary-button">曲選択へ戻る</button>
+            <div class="result-actions">
+              <button id="resultRetryButton" class="secondary-button" type="button">Retry</button>
+              <button id="resultBackButton" class="primary-button" type="button">Next</button>
+            </div>
           </div>
         </div>
       </div>

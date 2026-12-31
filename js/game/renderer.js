@@ -291,27 +291,28 @@ function drawJudgementEffects(ctx, effects = [], now = performance.now(), option
     const fade = 1 - t;
     const isMiss = effect.judgement === 'Miss';
     const x = effect.x;
+    const y = Number.isFinite(effect.y) ? effect.y : lineY;
     const width = Math.max(30, effect.width || TUNING.noteBaseWidth);
 
     ctx.save();
     ctx.globalCompositeOperation = isMiss ? 'source-over' : 'lighter';
 
-    // A brief white afterimage across the note's judgement-line footprint.
+    // A brief white afterimage at the captured judgement position.
     if (!isMiss) {
       const whiteFade = Math.max(0, 1 - ageMs / 230);
-      const bar = ctx.createLinearGradient(0, lineY - 14, 0, lineY + 14);
+      const bar = ctx.createLinearGradient(0, y - 14, 0, y + 14);
       bar.addColorStop(0, 'rgba(255,255,255,0)');
       bar.addColorStop(0.5, `rgba(255,255,255,${0.62 * whiteFade})`);
       bar.addColorStop(1, 'rgba(255,255,255,0)');
       ctx.fillStyle = bar;
-      ctx.fillRect(x - width * 0.58, lineY - 14, width * 1.16, 28);
+      ctx.fillRect(x - width * 0.58, y - 14, width * 1.16, 28);
 
-      const halo = ctx.createRadialGradient(x, lineY, 2, x, lineY, width * (0.85 + t * 1.2));
+      const halo = ctx.createRadialGradient(x, y, 2, x, y, width * (0.85 + t * 1.2));
       halo.addColorStop(0, `rgba(255,239,190,${0.28 * fade})`);
       halo.addColorStop(0.45, `rgba(255,199,92,${0.14 * fade})`);
       halo.addColorStop(1, 'rgba(255,180,60,0)');
       ctx.fillStyle = halo;
-      ctx.fillRect(x - width * 2, lineY - 65, width * 4, 100);
+      ctx.fillRect(x - width * 2, y - 65, width * 4, 100);
     }
 
     // Expanding ripples and a moving golden arc provide a readable judgement trace.
@@ -320,13 +321,13 @@ function drawJudgementEffects(ctx, effects = [], now = performance.now(), option
     ctx.lineWidth = isMiss ? 2 : 2.5;
     ctx.strokeStyle = isMiss ? 'rgba(238,112,112,.9)' : 'rgba(255,211,118,.95)';
     ctx.beginPath();
-    ctx.ellipse(x, lineY, ringRadius * 1.28, ringRadius * 0.42, 0, 0, Math.PI * 2);
+    ctx.ellipse(x, y, ringRadius * 1.28, ringRadius * 0.42, 0, 0, Math.PI * 2);
     ctx.stroke();
     if (!isMiss) {
       ctx.strokeStyle = `rgba(255,239,190,${0.7 * fade})`;
       ctx.lineWidth = 1.4;
       ctx.beginPath();
-      ctx.ellipse(x, lineY - 2, ringRadius * 0.82, ringRadius * 0.25, -0.12 + t * 0.24, Math.PI * 0.12 + t, Math.PI * 1.72 + t);
+      ctx.ellipse(x, y - 2, ringRadius * 0.82, ringRadius * 0.25, -0.12 + t * 0.24, Math.PI * 0.12 + t, Math.PI * 1.72 + t);
       ctx.stroke();
 
       // Small light streaks rise from the judgement point like a short-lived afterimage.
@@ -334,7 +335,7 @@ function drawJudgementEffects(ctx, effects = [], now = performance.now(), option
         const phase = (i / 7) * Math.PI * 2;
         const travel = t * (22 + (i % 3) * 9);
         const px = x + Math.cos(phase + t * 2.2) * (width * (0.25 + t * 0.55));
-        const py = lineY - 8 - travel - Math.sin(phase) * (4 + t * 8);
+        const py = y - 8 - travel - Math.sin(phase) * (4 + t * 8);
         ctx.fillStyle = `rgba(255,218,137,${0.82 * fade})`;
         ctx.beginPath(); ctx.arc(px, py, Math.max(0.7, 2.2 * fade), 0, Math.PI * 2); ctx.fill();
       }
@@ -345,7 +346,7 @@ function drawJudgementEffects(ctx, effects = [], now = performance.now(), option
       ctx.fillStyle = '#ef9292';
       ctx.font = 'bold 12px system-ui, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('MISS', x, lineY - 27 - t * 7);
+      ctx.fillText('MISS', x, y - 27 - t * 7);
     }
     ctx.restore();
   }

@@ -32,11 +32,14 @@ const SHELL_FILES = [
   './js/game/game-engine.js',
   './js/game/input.js',
   './js/game/judgement.js',
+  './js/game/records.js',
   './js/game/renderer.js',
   './js/sharing/idb.js',
   './js/sharing/protocol.js',
   './app-release.json',
-  './assets/slur-repeat-Gclef-halfrest.svg'
+  './assets/slur-repeat-Gclef-halfrest.svg',
+  './assets/full_combo_badge.svg',
+  './assets/all_charming_badge.svg'
 ];
 
 const scopeURL = self.registration.scope;

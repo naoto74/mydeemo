@@ -1,7 +1,7 @@
 import { DEFAULT_DISPLAY_TUNING, TUNING } from '../config.js';
 import { clamp } from '../utils.js';
 import { getChartTime } from './audio-clock.js';
-import { drawGameFrame, getCanvasLogicalSize, noteSpeedToTravelTime, positionToX, prepareCanvas } from './renderer.js';
+import { drawGameFrame, getCanvasLogicalSize, judgementLineY, noteSpeedToTravelTime, positionToX, prepareCanvas } from './renderer.js';
 import { JudgementSystem } from './judgement.js';
 
 export class GameEngine {
@@ -58,12 +58,20 @@ export class GameEngine {
   getStats() { return this.judgement?.stats ?? null; }
   getResult() { return this.judgement?.getResult() ?? null; }
 
-  addEffect(note, judgement) {
+  addEffect(note, judgement, point = null, zone = 'tap') {
     if (!note) return;
+    const widthScale = this.settings.fieldWidthScale ?? DEFAULT_DISPLAY_TUNING.fieldWidthScale;
+    const lineY = judgementLineY({ ...this.settings, logicalHeight: this.getLogicalSize().height });
+    // Tap feedback stays at the actual pointer height. Slide feedback is tied
+    // to the judgement line because Slide contacts are evaluated on that line.
+    const y = zone === 'slide'
+      ? lineY
+      : (Number.isFinite(point?.y) ? point.y : lineY);
     this.effects.push({
       at: performance.now(),
-      x: positionToX(note.pos, this.settings.fieldWidthScale ?? DEFAULT_DISPLAY_TUNING.fieldWidthScale),
-      width: TUNING.noteBaseWidth * Math.max(0.35, Number(note.size) || 1) * (this.settings.fieldWidthScale ?? DEFAULT_DISPLAY_TUNING.fieldWidthScale),
+      x: positionToX(note.pos, widthScale),
+      y,
+      width: TUNING.noteBaseWidth * Math.max(0.35, Number(note.size) || 1) * widthScale,
       judgement
     });
     // Keep a defensive cap in case a low-end device accumulates effects while backgrounded.
@@ -73,13 +81,14 @@ export class GameEngine {
   tryHit(note, chartTime, point, zone = 'tap') {
     if (!this.isPlaying() || !note || note.status !== 'pending') return false;
     const error = chartTime - note.time;
-    // Slide points now use the same timing judgement as every other note.
-    // Their continuous-contact behaviour is handled by InputController, not by a
-    // wider endpoint/path timing exception.
+    // A held Slide contact only needs to overlap the point's normal contact
+    // window. Once contacted, it is scored as an exact-time Charming hit so a
+    // continuously held finger is never downgraded to Normal by frame timing.
     if (error < -TUNING.normalFastSec || error > TUNING.normalLateSec) return false;
-    const result = this.judgement.judge(note, chartTime);
+    const judgementTime = zone === 'slide' ? note.time : chartTime;
+    const result = this.judgement.judge(note, judgementTime);
     if (!result) return false;
-    this.addEffect(note, result.judgement);
+    this.addEffect(note, result.judgement, point, zone);
     this.onStats(this.judgement.stats, this.judgement.getAccuracy(), { ...result, note });
     return true;
   }
@@ -91,7 +100,7 @@ export class GameEngine {
     if (this.state === 'playing') {
       const expired = this.judgement.markExpired(time);
       if (expired.length) {
-        expired.forEach(note => this.addEffect(note, 'Miss'));
+        expired.forEach(note => this.addEffect(note, 'Miss', null, 'timeout'));
         const note = expired[expired.length - 1];
         this.onStats(this.judgement.stats, this.judgement.getAccuracy(), { judgement: 'Miss', note });
       }
