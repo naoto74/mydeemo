@@ -1,5 +1,5 @@
-export const APP_VERSION = '1.3.0';
-export const SW_PROTOCOL_VERSION = '1';
+export const APP_VERSION = '1.4.0';
+export const SW_PROTOCOL_VERSION = '2';
 export const PRIVATE_DATA_REPO = Object.freeze({ owner: 'naoto74', repo: 'mydeemo_data', branch: 'main' });
 // Canonical horizontal coordinate space; it is scaled uniformly to the live viewport.
 export const LOGICAL_WIDTH = 950;

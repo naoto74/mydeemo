@@ -1,5 +1,6 @@
 import { APP_VERSION, DEFAULT_DISPLAY_TUNING, DEFAULT_SETTINGS, PRIVATE_DATA_REPO, STORAGE_KEYS, TUNING } from './config.js';
-import { deleteGitHubPAT, getGitHubPAT, setGitHubPAT } from './data-access.js';
+import { deleteGitHubPAT, getGitHubPAT, normalizeGitHubPAT, setGitHubPAT } from './data-access.js';
+import { resolveDataRepository, dataRepositoryLabel } from './sharing/repository.js';
 import { DEFAULT_BOOK_ID, getBookEntries, getSongsForBook, validateBookCatalog } from './books.js';
 import { loadChartData } from './chart/chart-loader.js';
 import { compareExpected, validateImportedChart } from './chart/chart-validator.js';
@@ -13,6 +14,9 @@ import { formatTime, safeReadJSON, safeWriteJSON } from './utils.js';
 const $ = (id) => document.getElementById(id);
 const difficultyOrder = ['easy', 'normal', 'hard'];
 const difficultyLabel = { easy: 'EASY', normal: 'NORMAL', hard: 'HARD' };
+let dataRepository = PRIVATE_DATA_REPO;
+let dataRepositoryError = null;
+try { dataRepository = resolveDataRepository(location.href); } catch (error) { dataRepositoryError = error; }
 const currentSettings = safeReadJSON(STORAGE_KEYS.settings, null);
 const legacySettings = currentSettings ? null : safeReadJSON('mydeemo:settings:v1', {});
 const settings = { ...DEFAULT_SETTINGS, ...(currentSettings ?? legacySettings ?? {}) };
@@ -617,16 +621,18 @@ async function ensureServiceWorkerControl() {
 }
 
 function openAccessDialog(message = '') {
+  $('accessRepoName').textContent = `${dataRepository.owner}/${dataRepository.repo}`;
+  $('accessBranchName').textContent = dataRepository.branch;
   if (message) $('patStatus').textContent = message;
   if (!$('accessDialog').open) $('accessDialog').showModal();
   $('patInput').focus();
 }
 
 async function updatePATStatus() {
-  const token = await getGitHubPAT().catch(() => '');
+  const token = await getGitHubPAT(dataRepository).catch(() => '');
   $('patStatus').textContent = token
-    ? 'Fine-grained PAT はこのブラウザに保存されています。再入力は通常不要です。'
-    : 'PATは未登録です。ローカル開発版では同梱songsフォルダを使用できます。';
+    ? 'このリポジトリ用のFine-grained PATはこのブラウザに保存されています。再入力は通常不要です。'
+    : 'このリポジトリ用のPATは未登録です。初回接続時に入力してください。';
   $('patStoredLabel').textContent = token ? '保存済み' : '未登録';
   $('removePatButton').disabled = !token;
 }
@@ -637,35 +643,38 @@ function setupAccessControls() {
     openAccessDialog();
   });
   $('savePatButton').addEventListener('click', async () => {
-    const token = $('patInput').value.trim();
-    if (!token) {
-      $('patStatus').textContent = 'PATを入力してください。';
-      return;
-    }
+    const rawToken = $('patInput').value;
+    let token;
+    try { token = normalizeGitHubPAT(rawToken); }
+    catch (error) { $('patStatus').textContent = error.message; return; }
+    if (dataRepositoryError) { $('patStatus').textContent = dataRepositoryError.message; return; }
     $('savePatButton').disabled = true;
-    $('patStatus').textContent = 'PATを保存し、Private Repositoryへの接続を確認しています…';
+    $('patStatus').textContent = `${dataRepository.owner}/${dataRepository.repo}@${dataRepository.branch} への接続を確認しています…`;
+    const previousToken = await getGitHubPAT(dataRepository).catch(() => '');
     try {
-      await setGitHubPAT(token);
-      $('patInput').value = '';
+      await setGitHubPAT(token, dataRepository);
       const response = await fetch('songs/songs.json', { cache: 'no-store' });
       if (!response.ok) throw new Error(await response.text() || `GitHub接続に失敗しました (${response.status})`);
+      await loadCatalogFromResponse(response);
+      $('patInput').value = '';
       $('accessDialog').close();
       await updatePATStatus();
-      await loadCatalogFromResponse(response);
       const source = response.headers.get('X-MyDeemo-Data-Source');
       if (source === 'local-fallback') setStatus('Private Repositoryへ接続できず、ローカルのsongsデータを使用しています。');
       else if (source === 'cache' || source === 'offline-cache') setStatus('キャッシュ済みの曲データを読み込みました。');
-      else setStatus('Private Repositoryへ接続しました。');
+      else setStatus(`${dataRepository.owner}/${dataRepository.repo} に接続しました。`);
     } catch (error) {
       console.error('Private data connection failed:', error);
-      $('patStatus').textContent = `接続できませんでした。PATのRepository access、Contents: Read-only、リポジトリ作成状態を確認してください。\n${error.message}`;
+      if (previousToken) await setGitHubPAT(previousToken, dataRepository).catch(() => {});
+      else await deleteGitHubPAT(dataRepository).catch(() => {});
       await updatePATStatus();
+      $('patStatus').textContent = `接続できませんでした。入力値は英数字と_以外を除去し、github_pat_を補完して試しました。\n${error.message}`;
     } finally {
       $('savePatButton').disabled = false;
     }
   });
   $('removePatButton').addEventListener('click', async () => {
-    await deleteGitHubPAT();
+    await deleteGitHubPAT(dataRepository);
     $('patInput').value = '';
     await updatePATStatus();
     $('patStatus').textContent += ' 保存済みPATを削除しました。キャッシュ済みのデータは削除されません。';
@@ -681,7 +690,7 @@ async function loadCatalogFromResponse(response = null) {
   const manifestResponse = response ?? await fetch('songs/songs.json', { cache: 'no-store' });
   if (!manifestResponse.ok) {
     const status = manifestResponse.status;
-    if (status === 404) throw new Error('songs/songs.json を取得できません。ローカルのsongsフォルダ、またはPrivate RepositoryのPAT・パスを確認してください。');
+    if (status === 404) throw new Error(`songs/songs.json を取得できません。${dataRepository.owner}/${dataRepository.repo}@${dataRepository.branch} のリポジトリ、ブランチ、PATを確認してください。`);
     if (status === 401) throw new Error('PATが未登録または無効です。設定からFine-grained PATを登録してください。');
     if (status === 403) throw new Error('GitHubへのアクセスが拒否されました。Contents: Read-only権限とAPI制限を確認してください。');
     throw new Error(`songs/songs.json を読み込めません (${status})`);
@@ -760,6 +769,9 @@ async function init() {
   window.visualViewport?.addEventListener('resize', updateOrientation);
   setupAccessControls();
   bindApplicationEvents();
+  $('dataRepoLabel').textContent = dataRepositoryError ? 'URL指定エラー' : dataRepositoryLabel(dataRepository);
+  $('accessRepoName').textContent = `${dataRepository.owner}/${dataRepository.repo}`;
+  $('accessBranchName').textContent = dataRepository.branch;
   await updatePATStatus();
   try {
     await ensureServiceWorkerControl();
@@ -767,14 +779,14 @@ async function init() {
     console.warn('Service Worker is unavailable:', error);
   }
   try {
+    if (dataRepositoryError) throw dataRepositoryError;
     await loadCatalogFromResponse();
   } catch (error) {
     console.error(error);
     setStatus(error.message || '初期化に失敗しました。', true);
-    const token = await getGitHubPAT().catch(() => '');
-    openAccessDialog(token ? 'データを読み込めません。PAT、Private Repository、ネットワークまたはキャッシュを確認してください。' : '初回利用にはFine-grained PATが必要です。ローカル開発版ではsongsフォルダを使用できます。');
+    const token = await getGitHubPAT(dataRepository).catch(() => '');
+    openAccessDialog(dataRepositoryError?.message ?? (token ? 'データを読み込めません。PAT、選択中のリポジトリ、ブランチ、ネットワークまたはキャッシュを確認してください。' : `${dataRepository.owner}/${dataRepository.repo} 用のFine-grained PATを入力してください。`));
   }
-  $('dataRepoLabel').textContent = `${PRIVATE_DATA_REPO.owner}/${PRIVATE_DATA_REPO.repo}`;
   requestAnimationFrame(frame);
 }
 

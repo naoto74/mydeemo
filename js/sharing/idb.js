@@ -1,6 +1,8 @@
 const DB_NAME = 'mydeemo-private-sharing';
 const DB_VERSION = 1;
 const STORES = ['credentials', 'metadata'];
+const DEFAULT_REPOSITORY_KEY = 'naoto74/mydeemo_data';
+const PAT_PREFIX = 'github_pat_';
 
 let openPromise;
 
@@ -54,18 +56,46 @@ export async function deleteDBValue(storeName, key) {
   });
 }
 
-export async function getGitHubPAT() {
-  return (await getDBValue('credentials', 'githubPat')) ?? '';
-}
-
-export async function setGitHubPAT(token) {
-  const value = String(token ?? '').trim();
+export function normalizeGitHubPAT(input) {
+  let value = String(input ?? '').replace(/[^a-zA-Z0-9_]/g, '');
   if (!value) throw new Error('PATを入力してください。');
-  return setDBValue('credentials', 'githubPat', value);
+  if (!value.startsWith(PAT_PREFIX)) value = `${PAT_PREFIX}${value}`;
+  if (value.length <= PAT_PREFIX.length) throw new Error('PAT本体が入力されていません。');
+  return value;
 }
 
-export async function deleteGitHubPAT() {
-  return deleteDBValue('credentials', 'githubPat');
+export function credentialKey(repository = null) {
+  const key = typeof repository === 'string'
+    ? repository
+    : repository?.key ?? (repository?.owner && repository?.repo ? `${repository.owner}/${repository.repo}` : DEFAULT_REPOSITORY_KEY);
+  if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(key)) throw new Error('PAT保存先のリポジトリ指定が不正です。');
+  return `githubPat:${key}`;
+}
+
+export async function getGitHubPAT(repository = null) {
+  const key = credentialKey(repository);
+  const saved = await getDBValue('credentials', key);
+  if (saved) return saved;
+  // Migrate the original v1.0-v1.3 single-token key to the default repository only.
+  const repositoryKey = typeof repository === 'string' ? repository : repository?.key ?? DEFAULT_REPOSITORY_KEY;
+  if (repositoryKey === DEFAULT_REPOSITORY_KEY) {
+    const legacy = await getDBValue('credentials', 'githubPat');
+    if (legacy) {
+      await setDBValue('credentials', key, legacy);
+      await deleteDBValue('credentials', 'githubPat');
+      return legacy;
+    }
+  }
+  return '';
+}
+
+export async function setGitHubPAT(token, repository = null) {
+  const value = normalizeGitHubPAT(token);
+  return setDBValue('credentials', credentialKey(repository), value);
+}
+
+export async function deleteGitHubPAT(repository = null) {
+  return deleteDBValue('credentials', credentialKey(repository));
 }
 
 export async function getSharingMetadata(key) {

@@ -1,2 +1,8 @@
-// Persistent private-repository credential storage. The PAT is never written to localStorage or Cache API.
-export { getGitHubPAT, setGitHubPAT, deleteGitHubPAT } from './sharing/idb.js';
+// PATs are stored in IndexedDB under a separate key for each data repository.
+export {
+  credentialKey,
+  deleteGitHubPAT,
+  getGitHubPAT,
+  normalizeGitHubPAT,
+  setGitHubPAT
+} from './sharing/idb.js';

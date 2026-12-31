@@ -12,7 +12,7 @@
   <main id="app" class="game-app">
     <section id="selectScreen" class="screen select-screen">
       <header class="select-header">
-        <div><div class="brand">MyDeemo <span id="gameVersion" class="game-version">v1.3.0</span></div><div class="subbrand">Personal rhythm game</div></div>
+        <div><div class="brand">MyDeemo <span id="gameVersion" class="game-version">v1.4.0</span></div><div class="subbrand">Personal rhythm game</div></div>
         <div class="select-header-actions"><button id="selectFullscreenButton" class="fullscreen-button" aria-label="フルスクリーン" title="フルスクリーン">⛶</button><button id="openSettings" class="quiet-button">設定</button></div>
       </header>
       <div class="select-main" id="selectMain">
@@ -50,7 +50,7 @@
         <div class="swipe-help">左右スワイプ：曲選択　／　上下スワイプ：難易度選択</div>
         </div>
       </div>
-      <footer class="select-footer"><span>Private data · Offline cache</span><span>MyDeemo v1.3.0</span></footer>
+      <footer class="select-footer"><span>Private data · Offline cache</span><span>MyDeemo v1.4.0</span></footer>
     </section>
 
     <section id="playScreen" class="screen play-screen hidden">
@@ -162,6 +162,7 @@
         <button id="openAccessSettings" type="button" class="secondary-button">PATの設定</button>
         <button id="clearPrivateCacheButton" type="button" class="secondary-button">データキャッシュを削除</button>
         <p id="cacheStatus" aria-live="polite">取得済みデータはオフラインでも利用できます。</p>
+        <p class="settings-note">データ元はURLで切り替えられます：<code>?repo=naoto74/mydeemo_sample&amp;branch=main</code>。リポジトリごとにPATを一度登録します。</p>
       </section>
       <label>全曲共通オフセット（秒）
         <input id="globalOffsetInput" type="number" step="0.005" value="0">
@@ -225,8 +226,8 @@
 
   <dialog id="accessDialog" class="access-dialog" aria-labelledby="accessDialogTitle">
     <h2 id="accessDialogTitle">MyDeemo データ接続</h2>
-    <p>Private Repository <strong>naoto74/mydeemo_data</strong> から曲データを読み込みます。Fine-grained PATを最初に一度入力すると、このブラウザのIndexedDBに保存され、通常は再入力不要です。</p>
-    <p>必要な権限：Repository access「Only select repositories」→ <strong>mydeemo_data</strong>、Repository permissions「<strong>Contents: Read-only</strong>」。</p>
+    <p>接続先：<strong id="accessRepoName">naoto74/mydeemo_data</strong>（branch: <strong id="accessBranchName">main</strong>）。Fine-grained PATはこのリポジトリ専用としてIndexedDBに保存され、次回から再入力不要です。</p>
+    <p>必要な権限：Repository access「Only select repositories」→ 上記リポジトリ、Repository permissions「<strong>Contents: Read-only</strong>」。</p>
     <label for="patInput">Fine-grained Personal Access Token
       <input id="patInput" type="password" autocomplete="new-password" spellcheck="false" placeholder="github_pat_…">
     </label>

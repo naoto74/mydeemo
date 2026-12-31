@@ -485,7 +485,7 @@
 }
 .result-score-disc::before { content: ''; position: absolute; inset: 0; background: #f0f2f4; clip-path: polygon(0 0, 100% 0, 0 100%); }
 .result-score-value, .result-score-total { position: absolute; z-index: 1; font-family: Georgia, 'Times New Roman', serif; font-variant-numeric: tabular-nums; line-height: 1; }
-.result-score-value { left: 15%; top: 27%; max-width: 72%; color: #080b10; font-size: clamp(24px, 5.2dvh, 52px); font-weight: 800; letter-spacing: -.075em; transform: translateY(-50%); }
+.result-score-value { left: 15%; top: 27%; max-width: 72%; color: #080b10; font-size: clamp(27px, 6.1dvh, 64px); font-weight: 800; letter-spacing: -.075em; transform: translateY(-50%); }
 .result-score-total { right: 13%; bottom: 19%; color: #f4f6f9; font-size: clamp(19px, 4.3dvh, 43px); font-weight: 700; letter-spacing: -.055em; transform: translateY(50%); }
 .result-score-caption {
   max-width: 100%; color: #f2f4f7; font-size: clamp(12px, 2.1dvh, 19px); font-weight: 950; letter-spacing: .015em; text-align: center;

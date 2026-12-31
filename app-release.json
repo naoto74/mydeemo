@@ -1,7 +1,8 @@
 {
-  "appVersion": "1.3.0",
-  "swProtocolVersion": "1",
+  "appVersion": "1.4.0",
+  "swProtocolVersion": "2",
   "dataRepository": "naoto74/mydeemo_data",
   "dataBranch": "main",
-  "serviceWorker": "sw.js"
+  "serviceWorker": "sw.js",
+  "dataRepositorySelection": "URL query parameters repo and branch; owner restricted to naoto74"
 }
